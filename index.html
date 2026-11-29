@@ -153,7 +153,8 @@ function cajaAlerta() {
 
 // Si hay días en amarillo con alturas de aviso o más, explicarlo para que no confunda.
 function amarillosAltos(d0) {
-  const A = V.dias.filter(x => x !== d0 && nivelDia(x) === "posible" && x.eff >= V.umbrales.aviso);
+  // (29/11) Sin los días `cola`: son la bajada del pico del día anterior, no otra pleamar alta.
+  const A = V.dias.filter(x => x !== d0 && !x.cola && nivelDia(x) === "posible" && x.eff >= V.umbrales.aviso);
   if (!A.length) return "";
   return `<p class="chico"><b>Días en amarillo con agua alta</b> (${A.map(x => nomDia(x.fecha).toLowerCase()).join(", ")}):
     solo los marca el modelo; pasan a aviso o alerta cuando el SHN los incluya en su pronóstico oficial.</p>`;
