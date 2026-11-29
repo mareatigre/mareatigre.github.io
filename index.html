@@ -23,10 +23,13 @@ const m2s = x => x.toFixed(2).replace(".", ",");
 // La franja clara es el rango probable del día más alto (8 de cada 10 veces debería caer ahí, si el margen está bien).
 function regla() {
   const W = 320, H = 270, x0 = 44, ancho = 90, top = 18, bot = H - 22;
-  const hMax = Math.ceil(Math.max(3.4, max.rango[1] + 0.1) * 2) / 2, y = v => bot - (v / hMax) * (bot - top);
+  // (29/11) Fuera de lo medido: sin franja de margen. Con dato del INA, una línea para comparar.
+  const fx = fueraExp(max), ina = max.ina;
+  const tope = fx ? Math.max(max.eff, ina ? (ina.alto ?? ina.pico) : 0) : max.rango[1];
+  const hMax = Math.ceil(Math.max(3.4, tope + 0.1) * 2) / 2, y = v => bot - (v / hMax) * (bot - top);
   let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Altura máxima prevista ${m2(max.eff)}">`;
   s += `<rect x="${x0}" y="${top}" width="${ancho}" height="${bot - top}" rx="10" fill="${css('--bg')}" stroke="${css('--line')}"/>`;
-  s += `<rect x="${x0}" y="${y(max.rango[1])}" width="${ancho}" height="${y(max.rango[0]) - y(max.rango[1])}" fill="${css('--agua')}" opacity=".22"/>`;
+  if (!fx) s += `<rect x="${x0}" y="${y(max.rango[1])}" width="${ancho}" height="${y(max.rango[0]) - y(max.rango[1])}" fill="${css('--agua')}" opacity=".22"/>`;
   s += `<rect x="${x0}" y="${y(max.eff)}" width="${ancho}" height="${bot - y(max.eff)}" rx="10" fill="${css('--agua')}" opacity=".85"/>`;
   for (let v = 0; v <= hMax + 1e-9; v += 0.5)
     s += `<text x="${x0 - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="${css('--mut')}">${v.toFixed(1).replace(".", ",")}</text>`;
@@ -39,10 +42,15 @@ function regla() {
     s += `<line x1="${x0 - 4}" x2="${x0 + ancho + 6}" y1="${yy}" y2="${yy}" stroke="${css(c)}" stroke-width="2" stroke-dasharray="${punteada ? '4 3' : ''}"/>`;
     s += `<text x="${x0 + ancho + 10}" y="${ty}" font-size="11.5" fill="${css(c)}" font-weight="600">${t}</text>`;
   });
+  if (ina) {   // (29/11) Pico del INA para la misma pleamar: línea punteada gris con su número.
+    const yi = y(ina.pico), cerca = [V.umbrales.compuesto, V.umbrales.aviso, V.umbrales.alerta].some(u => Math.abs(u - ina.pico) < 0.15);
+    s += `<line x1="${x0 - 4}" x2="${x0 + ancho + 6}" y1="${yi}" y2="${yi}" stroke="${css('--ink')}" stroke-width="1.5" stroke-dasharray="2 3"/>`;
+    s += `<text x="${x0 + ancho + 10}" y="${yi + (cerca ? 16 : 4)}" font-size="11.5" fill="${css('--ink')}">INA ${m2(ina.pico)}</text>`;
+  }
   // El número va DENTRO de la barra (en blanco), así no lo pisan las líneas de 2,40 / 2,50 / 2,90.
   // Si la barra es muy baja para que entre, va arriba de la franja clara.
   const adentro = bot - y(max.eff) > 30;
-  s += `<text x="${x0 + ancho / 2}" y="${adentro ? y(max.eff) + 20 : Math.max(top + 14, y(max.rango[1]) - 6)}" text-anchor="middle" font-size="15"
+  s += `<text x="${x0 + ancho / 2}" y="${adentro ? y(max.eff) + 20 : Math.max(top + 14, y(fx ? max.eff : max.rango[1]) - 6)}" text-anchor="middle" font-size="15"
     font-weight="700" fill="${adentro ? "#fff" : css('--ink')}">${m2(max.eff)}</text>`;
   s += `<text x="${x0 + ancho / 2}" y="${H - 4}" text-anchor="middle" font-size="11" fill="${css('--mut')}">máximo previsto</text>`;
   return s + "</svg>";
@@ -70,11 +78,15 @@ function tarjetaDia(d) {
   } else if (d.cola) {
     alt = "—"; hs = "bajando"; rg = false; nv = "normal";
   }
+  // (29/11) Fuera de lo medido: sin rango; debajo, lo que da el INA para esa pleamar.
+  const fx = fueraExp(d) && !cls && !d.cola;
+  if (fx) rg = false;
   return `<div class="dia${cls}">
       <div class="nom">${corto(nomDia(d.fecha))}</div><div class="fec">${ddmm(d.fecha)}</div>
       <div class="pto" style="background:var(${NIVELES[nv].color})"></div>
       <div class="alt">${alt}</div>
       ${rg ? `<div class="rg">${m2s(d.rango[0])}–${m2s(d.rango[1])}</div>` : ""}
+      ${fx && d.ina ? `<div class="rg">INA ${m2s(d.ina.pico)}</div>` : ""}
       <div class="hs">${hs}</div>${luego}</div>`;
 }
 
@@ -83,7 +95,8 @@ function tiraDias() {
   return `<div class="dias">${V.dias.map(tarjetaDia).join("")}</div>
     ${medido ? '<p class="chico mut">Hoy: arriba, el pico que ya pasó (medido en San Fernando); abajo, lo que queda previsto para el resto del día.</p>' : ""}
     ${V.escalera ? '<p class="chico mut">Debajo de cada altura: el rango probable.</p>' : ""}
-    ${V.dias.some(d => d.parcial) ? '<p class="chico mut">* Día incompleto: el pronóstico no llega a cubrirlo entero.</p>' : ""}`;
+    ${V.dias.some(d => d.parcial) ? '<p class="chico mut">* Día incompleto: el pronóstico no llega a cubrirlo entero.</p>' : ""}
+    ${V.dias.some(d => fueraExp(d) && !d.cola) ? '<p class="chico mut">Días sin rango: más altos que todo lo que pudimos comparar con lo medido. “INA”: lo que da el pronóstico experimental del INA para esa pleamar.</p>' : ""}`;
 }
 
 // (24/11) Chance de pasar las alturas que importan, para la caja de alerta. Reemplaza al "Entre X y Y" (rango del 80 %):
@@ -111,13 +124,23 @@ function cajaAlerta() {
   if (!d || V.ocurriendo) return `<section class="alerta-caja n-${V.nivel}"><h2>${nv.ico} ${V.ocurriendo ? "El agua ya está alta" : nv.titulo}</h2>
     ${V.ultima_real ? `<p>Última altura medida en San Fernando: <b>${m2(V.ultima_real.altura)}</b> (${cuando(V.ultima_real.hora)}).</p>` : ""}
     <p class="chico">Seguí los avisos del SHN y de Defensa Civil de Tigre. Esto es solo una ayuda para prepararse.</p></section>`;
-  const sost = V.dias.filter(x => x.eff >= V.umbrales.aviso).length;
+  // (29/11) Sin los días `cola`: son la bajada del pico del día anterior, no otra pleamar alta.
+  const sost = V.dias.filter(x => !x.cola && x.eff >= V.umbrales.aviso).length;
   const extras = [
     d.fuente === "SHN" ? "Pronóstico oficial del SHN." : "Lo marca el modelo del SHN; todavía no es pronóstico oficial.",
     sost > 1 ? `El agua se mantendría alta ${sost} días seguidos.` : "",
     d.compuesto ? "El Delta viene crecido (INA): con sudestada drena peor y puede subir más." : "",
     V.rio && V.rio.ajuste > 0 ? `Por el río alto (${V.rio.estacion} ${m2(V.rio.nivel)}) ya se le sumaron ${m2(V.rio.ajuste)}.` : ""
   ].filter(Boolean).join(" ");
+  if (fueraExp(d)) return `<section class="alerta-caja n-${V.nivel}">
+    <div class="cuando">${nomDia(d.fecha)} ${ddmm(d.fecha)} · ${d.hora} h</div>
+    <div class="cuanto">Modelo del SHN: <b>${m2(d.eff)}</b>${d.ina ? ` · INA: <b>${m2(d.ina.pico)}</b>` : ""}</div>
+    <p class="chico">Posible sudestada fuerte. En Tigre, aprox. una hora después. ${d.ina ? textoIna(d) : ""}</p>
+    <p class="chico">${notaFueraExp(d)}</p>
+    <p class="chico">${extras}</p>
+    ${amarillosAltos(d)}
+    <p class="chico mut">Es una ayuda para prepararse: seguí al SHN y a Defensa Civil de Tigre.</p>
+  </section>`;
   return `<section class="alerta-caja n-${V.nivel}">
     <div class="cuando">${nomDia(d.fecha)} ${ddmm(d.fecha)} · ${d.hora} h</div>
     <div class="cuanto"><b>${m2(d.eff)}</b> en San Fernando · en Tigre, a las ${horaTigre(d.hora)} h aprox.</div>
@@ -153,11 +176,14 @@ document.getElementById("app").innerHTML = cabecera("index.html") + avisosArriba
   ${!max ? "" : `<section class="card">
     <h2>¿Hasta dónde llegaría el agua?</h2>
     ${regla()}
-    <p class="chico">Lo más alto previsto: <b>${m2(max.eff)}</b> ${elDia(max.fecha)} ${ddmm(max.fecha)}
+    ${fueraExp(max) ? `<p class="chico">Lo más alto previsto por el modelo del SHN: <b>${m2(max.eff)}</b> ${elDia(max.fecha)} ${ddmm(max.fecha)}
+      a las ${max.hora} h en San Fernando (en Tigre, aprox. una hora después).${max.ina ? ` La línea punteada es lo que da el INA (${m2(max.ina.pico)}).` : ""}</p>
+      <p class="chico">Sin franja de margen: es más alto que cualquier pico que pudimos comparar con lo medido.</p>` :
+    `<p class="chico">Lo más alto previsto: <b>${m2(max.eff)}</b> ${elDia(max.fecha)} ${ddmm(max.fecha)}
       a las ${max.hora} h en San Fernando (en Tigre, aprox. una hora después).
       La franja clara es el margen de error: 8 de cada 10 veces el agua queda entre ${rango(max)};
-      1 de cada 10, por encima.</p>
-      ${(() => { const f = franjaDe(max.eff); return f && f.pocos ? `<p class="chico"><b>Ojo:</b> el modelo tiene poca experiencia en
+      1 de cada 10, por encima.</p>`}
+      ${(() => { const f = franjaDe(max.eff); return f && f.pocos && !fueraExp(max) ? `<p class="chico"><b>Ojo:</b> el modelo tiene poca experiencia en
         alturas previstas de ${nomFranja(f)} (${f.picos === 0 ? "ningún pico medido" : f.picos + " pico" + (f.picos > 1 ? "s" : "") + " medido" + (f.picos > 1 ? "s" : "")}):
         tomá estos números con más cautela. <a href="${enl('resultados.html')}">Ver experiencia</a></p>` : ""; })()}
       ${V.sube_al_final ? '<p class="chico"><b>Ojo:</b> la curva del modelo sigue subiendo al final de los 4 días; el pico puede ser mayor.</p>' : ""}

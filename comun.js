@@ -47,6 +47,32 @@ function franjaDe(alt) {
   if (!V.experiencia) return null;
   return V.experiencia.franjas.find(f => (f.desde == null || alt >= f.desde) && (f.hasta == null || alt < f.hasta)) || null;
 }
+// (29/11, servidor v12) Día del MODELO más alto que cualquier pico que ya pudimos comparar con lo medido (`fuera_exp`).
+// El margen y los porcentajes salen de esa comparación: arriba de lo comparado no hay datos, así que la página no los
+// muestra (el 29/11 decía "86 % de pasar 3,25 m" para un 3,74 del modelo a 3 días). Con un estado.js viejo, nada cambia.
+const fueraExp = d => !!(d && d.fuera_exp);
+// "jueves 01:00 h" / "hoy 23:00 h" para una hora ISO.
+const diaHora = s => `${nomDia(s.slice(0, 10)).toLowerCase()} ${hhmm(s)} h`;
+// Lo que dice el pronóstico experimental del INA para ese mismo pico (servidor v12), o "".
+function textoIna(d) {
+  const i = d && d.ina;
+  if (!i) return "";
+  const em = V.ina_prono && V.ina_prono.emitido ? `, corrida del ${ddmm(V.ina_prono.emitido)} ${hhmm(V.ina_prono.emitido)} h` : "";
+  return `El pronóstico experimental del INA da <b>${m2(i.pico)}</b> (${diaHora(i.hora)}${em})` +
+    (i.alto != null ? `; en su banda alta, hasta ${m2(i.alto)}` : "") + "." +
+    (i.borde ? " Su pronóstico termina ahí: puede seguir subiendo." : "");
+}
+// Por qué no hay porcentaje, con los datos de la experiencia (nada inventado).
+function notaFueraExp(d) {
+  const e = V.experiencia || {}, f = franjaDe(d.eff);
+  let t = `<b>Sin porcentaje ni margen:</b> es más alto que cualquier pico que hayamos podido comparar con lo medido`;
+  if (e.max_previsto != null) t += ` (el más alto fue ${m2(e.max_previsto)} previsto${e.max_previsto_pico ? `, el ${ddmm(e.max_previsto_pico)}` : ""})`;
+  t += ". No sabemos cuánto se equivoca el modelo a esa altura.";
+  if (f && f.desde != null && f.sesgo != null && f.picos > 0)
+    t += ` En ${f.picos === 1 ? "el pico" : `los ${f.picos} picos`} de más de ${m2(f.desde)} previstos que medimos, el agua quedó
+      en promedio ${m2(Math.abs(f.sesgo))} ${f.sesgo < 0 ? "por debajo" : "por encima"} de lo previsto (muy pocos para corregir).`;
+  return t;
+}
 const nomFranja = f => f.desde == null ? `hasta ${m2(f.hasta)}` : f.hasta == null ? `más de ${m2(f.desde)}` : `${m2(f.desde).replace(" m", "")} a ${m2(f.hasta)}`;
 
 // Color de un día según la etiqueta que YA calcula el programa (no inventamos umbrales nuevos).
@@ -154,7 +180,8 @@ function pie() {
         <li><a href="https://api.shn.gob.ar/imagenes-modelo/curvas_altura-total/Alturatotal_San_Fernando.svg">Modelo de Altura Total, San Fernando</a> (curva de ~4 días${versionModelo() ? `; última versión publicada por el SHN: ${versionModelo()}` : ""})</li>
         <li><a href="https://www.hidro.gov.ar/oceanografia/AACRIOPLA.asp">Avisos de crecida del Río de la Plata</a></li>
       </ul>
-      <p>Instituto Nacional del Agua (INA): <a href="https://alerta.ina.gob.ar/a5/diario/reporte_diario">reporte diario de los ríos</a> (Paraná en Rosario y Frente del Delta).</p>
+      <p>Instituto Nacional del Agua (INA): <a href="https://alerta.ina.gob.ar/a5/diario/reporte_diario">reporte diario de los ríos</a> (Paraná en Rosario y Frente del Delta)
+        y <a href="https://ina.gob.ar/alerta/index.php?seccion=10">pronóstico a 4 días en San Fernando</a> (experimental; solo se muestra para comparar, no entra en el cálculo).</p>
       <p>Historia (para el efecto del río): Copernicus Argentina y Kovacevic (2026),
         <a href="https://doi.org/10.5281/zenodo.23452318">doi:10.5281/zenodo.23452318</a>, CC BY 4.0;
         lecturas de Prefectura Naval publicadas por el INA.</p>

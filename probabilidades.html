@@ -13,16 +13,19 @@ const celda = (p, c) => `<span class="pc" style="background:color-mix(in srgb, v
   color:${p >= 50 ? "#fff" : "var(--ink)"}">${p < 1 ? "<1" : p}%</span>`;
 // Colores de columna: con la escalera no son 2,40/2,50/2,90, así que van de suave a fuerte.
 const COLORES = V.escalera ? ["--pos", "--avi", "--ale", "--ale"] : ["--pos", "--avi", "--ale"];
+// (29/11) Día fuera de lo medido: sin ± ni porcentajes (ver notaFueraExp en comun.js).
 const filas = V.dias.map(d => `<tr>
   <td><b>${nomDia(d.fecha)}</b> <span class="mut">${ddmm(d.fecha)}</span>${d.parcial ? " *" : ""}<br>
-      <span class="chico" style="white-space:nowrap">${d.eff.toFixed(2).replace(".", ",")} ±${d.margen.toFixed(2).replace(".", ",")}</span></td>
-  ${COLS.map((u, i) => `<td>${celda(prob(d, u), COLORES[i])}</td>`).join("")}</tr>`).join("");
+      <span class="chico" style="white-space:nowrap">${d.eff.toFixed(2).replace(".", ",")}${fueraExp(d) ? " ·" : " ±" + d.margen.toFixed(2).replace(".", ",")}</span>
+      ${fueraExp(d) && d.ina ? `<br><span class="chico mut" style="white-space:nowrap">INA ${d.ina.pico.toFixed(2).replace(".", ",")}</span>` : ""}</td>
+  ${COLS.map((u, i) => fueraExp(d) ? `<td><span class="pc mut">—</span></td>` : `<td>${celda(prob(d, u), COLORES[i])}</td>`).join("")}</tr>`).join("");
+const fx = V.dias.find(fueraExp);
 const encab = COLS.map(u => `<th>${u.toFixed(2).replace(".", ",")} m</th>`).join("");
 const notaEsc = V.escalera ? `<section class="card"><h2>¿Por qué cambiaron las alturas?</h2>
   <p class="chico">Cuando lo previsto llega a 2,90 m o más, preguntar por 2,40 / 2,50 / 2,90 ya no dice nada: casi seguro
   se pasan. Por eso la tabla se acomoda sola alrededor del pico más alto (${m2(V.escalera.centro)}), con escalones de
   ${m2(V.escalera.paso)} (el margen de error a ese plazo).</p>
-  <p class="chico">Rango probable de cada día: ${V.dias.map(d => `<b>${nomDia(d.fecha)}</b> ${rango(d)}`).join(" · ")}.</p></section>` : "";
+  <p class="chico">Rango probable de cada día: ${V.dias.map(d => `<b>${nomDia(d.fecha)}</b> ${fueraExp(d) ? "sin margen medido" : rango(d)}`).join(" · ")}.</p></section>` : "";
 const r = V.rio;
 const rioTxt = !r ? "Sin dato del INA en esta corrida." :
   `${r.estacion}: <b>${m2(r.nivel)}</b>${r.tendencia == null ? "" : `, ${r.tendencia >= 0 ? "subiendo" : "bajando"}
@@ -36,6 +39,7 @@ document.getElementById("app").innerHTML = cabecera("probabilidades.html") + avi
   <section class="card">
     ${!V.dias.length ? '<p>No hay pronóstico disponible ahora.</p>' : `<table><tr><th>Día · pico previsto</th>${encab}</tr>${filas}</table>`}
     ${V.dias.some(d => d.parcial) ? '<p class="chico mut">* Día incompleto: la probabilidad puede quedar baja de más.</p>' : ""}
+    ${fx ? `<p class="chico">— ${notaFueraExp(fx)} ${textoIna(fx)}</p>` : ""}
   </section>${notaEsc}
   <section class="card"><h2>El río</h2>
     <p class="chico">${rioTxt}</p>
