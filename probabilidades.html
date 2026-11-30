@@ -14,12 +14,16 @@ const celda = (p, c) => `<span class="pc" style="background:color-mix(in srgb, v
 // Colores de columna: con la escalera no son 2,40/2,50/2,90, así que van de suave a fuerte.
 const COLORES = V.escalera ? ["--pos", "--avi", "--ale", "--ale"] : ["--pos", "--avi", "--ale"];
 // (29/11) Día fuera de lo medido: sin ± ni porcentajes (ver notaFueraExp en comun.js).
-const filas = V.dias.map(d => `<tr>
+// (30/11) Pico del modelo que ya cubre el SHN en el día de al lado: sin porcentajes, con una flecha.
+const filas = V.dias.map(d => tapado(d) && !d.cola ? `<tr>
+  <td><b>${nomDia(d.fecha)}</b> <span class="mut">${ddmm(d.fecha)}</span><br>
+      <span class="chico mut">modelo ${d.pico.toFixed(2).replace(".", ",")} · mismo pico que el SHN del ${nomDia(shnMismoPico(d).fecha).toLowerCase()}</span></td>
+  ${COLS.map(() => `<td><span class="pc mut">↗</span></td>`).join("")}</tr>` : `<tr>
   <td><b>${nomDia(d.fecha)}</b> <span class="mut">${ddmm(d.fecha)}</span>${d.parcial ? " *" : ""}<br>
       <span class="chico" style="white-space:nowrap">${altFx(d).toFixed(2).replace(".", ",")}${fueraExp(d) ? " ·" : " ±" + d.margen.toFixed(2).replace(".", ",")}</span>
       ${fueraExp(d) && d.ina ? `<br><span class="chico mut" style="white-space:nowrap">INA ${d.ina.pico.toFixed(2).replace(".", ",")}</span>` : ""}</td>
   ${COLS.map((u, i) => fueraExp(d) ? `<td><span class="pc mut">—</span></td>` : `<td>${celda(prob(d, u), COLORES[i])}</td>`).join("")}</tr>`).join("");
-const fx = V.dias.find(fueraExp);
+const fx = V.dias.find(d => fueraExp(d) && !tapado(d));
 const encab = COLS.map(u => `<th>${u.toFixed(2).replace(".", ",")} m</th>`).join("");
 const notaEsc = V.escalera ? `<section class="card"><h2>¿Por qué cambiaron las alturas?</h2>
   <p class="chico">Cuando lo previsto llega a 2,90 m o más, preguntar por 2,40 / 2,50 / 2,90 ya no dice nada: casi seguro

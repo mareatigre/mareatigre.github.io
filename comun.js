@@ -95,6 +95,23 @@ function notaRioFx(d) {
 const rioApagado = () => !!(V.rio && V.rio.nivel >= V.rio.umbral && !(V.rio.ajuste > 0));
 const textoRioApagado = `con el río alto el agua ya viene más alta que el modelo (lo medimos desde octubre),
   y sumarle 0,30 m de golpe desde 5,00 m en Rosario (un dato de un solo episodio) sobre todo infla los picos.`;
+// (30/11) Mismo pico en dos días. El Vigía separa por día calendario: el 30/11 el SHN (Alerta Nº 1) dio 3,50 m el
+// jueves 02:00 y el modelo 3,91 m el miércoles 23:00. Es la MISMA pleamar, partida por la medianoche. Si hay un pico
+// oficial del SHN a +-MISMO_PICO_H horas (media marea: no puede haber otra pleamar en medio) de un pico del modelo,
+// manda el SHN: el del modelo no cuenta como "lo más alto", ni como otro día de agua alta; se muestra al lado.
+const MISMO_PICO_H = 6;
+const tDia = d => new Date(d.fecha + "T" + d.hora);
+const cerca = (a, b) => Math.abs(tDia(a) - tDia(b)) <= MISMO_PICO_H * 36e5;
+const shnMismoPico = d => d && d.fuente === "modelo" ? V.dias.find(s => s.fuente === "SHN" && cerca(s, d)) || null : null;
+const tapado = d => !!shnMismoPico(d);
+const modeloMismoPico = s => s && s.fuente === "SHN" ? V.dias.find(d => d.fuente === "modelo" && !d.cola && cerca(s, d)) || null : null;
+// "Modelo del SHN: 3,91 m (mié 23:00 h) · INA: 3,40 m (jue 01:00 h)" para un pico oficial, o "".
+function otrosPronos(s) {
+  const m = modeloMismoPico(s), i = s && s.ina, L = [];
+  if (m) L.push(`modelo del SHN <b>${m2(m.pico)}</b> (${diaHora(m.fecha + "T" + m.hora)})`);
+  if (i) L.push(`INA <b>${m2(i.pico)}</b> (${diaHora(i.hora)})`);
+  return L.length ? `Para el mismo pico, ${L.join(" y ")}.` : "";
+}
 const nomFranja = f => f.desde == null ? `hasta ${m2(f.hasta)}` : f.hasta == null ? `más de ${m2(f.desde)}` : `${m2(f.desde).replace(" m", "")} a ${m2(f.hasta)}`;
 
 // Color de un día según la etiqueta que YA calcula el programa (no inventamos umbrales nuevos).
