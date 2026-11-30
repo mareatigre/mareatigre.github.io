@@ -73,6 +73,28 @@ function notaFueraExp(d) {
       en promedio ${m2(Math.abs(f.sesgo))} ${f.sesgo < 0 ? "por debajo" : "por encima"} de lo previsto (muy pocos para corregir).`;
   return t;
 }
+// (30/11) Días fuera de lo medido: el número grande es el pico del MODELO tal cual (`pico`), sin el ajuste por río.
+// Por qué: el ajuste (+0,30 m desde 5,00 m en Rosario) es un escalón que sale de un solo episodio; sumarlo encima de
+// una altura sin experiencia (3,73 -> 4,03 porque Rosario pasa de 4,99 a 5,00) da una precisión que no tenemos.
+// El río no se esconde: va al lado, con lo que calcularía el Vigía.
+const altFx = d => fueraExp(d) ? d.pico : d.eff;
+function notaRioFx(d) {
+  const r = V.rio;
+  if (!r || !fueraExp(d)) return "";
+  let t = `Río Paraná en Rosario: ${m2(r.nivel)}${r.tendencia == null ? "" : r.tendencia >= 0 ? ", subiendo" : ", bajando"}. `;
+  if (r.ajuste > 0 && d.eff > d.pico)
+    t += `Para los demás días el Vigía suma ${m2(r.ajuste)} por el río alto (desde ${m2(r.umbral)}; dato de un solo episodio).
+      Acá no se suma, porque esta altura ya está fuera de lo medido: sumándolo daría ${m2(d.eff)}.`;
+  else
+    t += `No se suma ningún ajuste por el río: ${textoRioApagado}`;
+  return t;
+}
+// (30/11, Fernando) Ajuste por río apagado (RIO_MARGEN_M=0 en el celu). La página no recibe ese valor: lo deduce de que
+// Rosario ya está en el umbral o más y el ajuste vale 0. Por debajo del umbral no se puede distinguir, y no hace falta:
+// en los dos casos no se suma nada.
+const rioApagado = () => !!(V.rio && V.rio.nivel >= V.rio.umbral && !(V.rio.ajuste > 0));
+const textoRioApagado = `con el río alto el agua ya viene más alta que el modelo (lo medimos desde octubre),
+  y sumarle 0,30 m de golpe desde 5,00 m en Rosario (un dato de un solo episodio) sobre todo infla los picos.`;
 const nomFranja = f => f.desde == null ? `hasta ${m2(f.hasta)}` : f.hasta == null ? `más de ${m2(f.desde)}` : `${m2(f.desde).replace(" m", "")} a ${m2(f.hasta)}`;
 
 // Color de un día según la etiqueta que YA calcula el programa (no inventamos umbrales nuevos).

@@ -16,7 +16,7 @@ const COLORES = V.escalera ? ["--pos", "--avi", "--ale", "--ale"] : ["--pos", "-
 // (29/11) Día fuera de lo medido: sin ± ni porcentajes (ver notaFueraExp en comun.js).
 const filas = V.dias.map(d => `<tr>
   <td><b>${nomDia(d.fecha)}</b> <span class="mut">${ddmm(d.fecha)}</span>${d.parcial ? " *" : ""}<br>
-      <span class="chico" style="white-space:nowrap">${d.eff.toFixed(2).replace(".", ",")}${fueraExp(d) ? " ·" : " ±" + d.margen.toFixed(2).replace(".", ",")}</span>
+      <span class="chico" style="white-space:nowrap">${altFx(d).toFixed(2).replace(".", ",")}${fueraExp(d) ? " ·" : " ±" + d.margen.toFixed(2).replace(".", ",")}</span>
       ${fueraExp(d) && d.ina ? `<br><span class="chico mut" style="white-space:nowrap">INA ${d.ina.pico.toFixed(2).replace(".", ",")}</span>` : ""}</td>
   ${COLS.map((u, i) => fueraExp(d) ? `<td><span class="pc mut">—</span></td>` : `<td>${celda(prob(d, u), COLORES[i])}</td>`).join("")}</tr>`).join("");
 const fx = V.dias.find(fueraExp);
@@ -31,15 +31,16 @@ const rioTxt = !r ? "Sin dato del INA en esta corrida." :
   `${r.estacion}: <b>${m2(r.nivel)}</b>${r.tendencia == null ? "" : `, ${r.tendencia >= 0 ? "subiendo" : "bajando"}
    ${Math.abs(r.tendencia).toFixed(2).replace(".", ",")} m por día (promedio de 7 días)`}.
    ${r.eta_dias != null ? `<b>A este ritmo llegaría a ${m2(r.umbral)} en unos ${Math.round(r.eta_dias)} días</b> (proyección en línea recta, muy orientativa). ` : ""}
-   ${r.ajuste > 0 ? `Como pasó los ${m2(r.umbral)}, se suman ${m2(r.ajuste)} al pico.`
-                  : `Con el río por encima de ${m2(r.umbral)} en ${r.estacion} las mareas suelen subir unos 0,30 m más; hoy no se suma nada.`}`;
+   ${rioApagado() ? `Pasó los ${m2(r.umbral)}, pero no se suma ningún ajuste: ${textoRioApagado}` :
+     r.ajuste > 0 ? `Como pasó los ${m2(r.umbral)}, se suman ${m2(r.ajuste)} al pico.`
+                  : `No se suma ningún ajuste por el río: ${textoRioApagado}`}`;
 document.getElementById("app").innerHTML = cabecera("probabilidades.html") + avisosArriba() + `
   <h1>Probabilidades</h1>
   <p class="chico">Chance de que el agua pase cada altura en San Fernando, día por día.</p>
   <section class="card">
     ${!V.dias.length ? '<p>No hay pronóstico disponible ahora.</p>' : `<table><tr><th>Día · pico previsto</th>${encab}</tr>${filas}</table>`}
     ${V.dias.some(d => d.parcial) ? '<p class="chico mut">* Día incompleto: la probabilidad puede quedar baja de más.</p>' : ""}
-    ${fx ? `<p class="chico">— ${notaFueraExp(fx)} ${textoIna(fx)}</p>` : ""}
+    ${fx ? `<p class="chico">— ${notaFueraExp(fx)} ${textoIna(fx)} ${notaRioFx(fx)}</p>` : ""}
   </section>${notaEsc}
   <section class="card"><h2>El río</h2>
     <p class="chico">${rioTxt}</p>
