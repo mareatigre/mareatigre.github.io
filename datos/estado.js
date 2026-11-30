@@ -2,7 +2,7 @@
 window.VIGIA = {
  "ejemplo": false,
  "version": 1,
- "actualizado": "2026-11-30T13:00",
+ "actualizado": "2026-11-30T14:00",
  "referencia": "San Fernando",
  "nivel": "alerta",
  "ocurriendo": false,
@@ -12,14 +12,14 @@ window.VIGIA = {
   "alerta": 2.9
  },
  "ultima_real": {
-  "hora": "2026-11-30T12:45",
-  "altura": 0.97,
+  "hora": "2026-11-30T13:45",
+  "altura": 0.88,
   "fresco": true
  },
  "medido_hoy": {
   "hora": "2026-11-30T00:45",
   "altura": 1.91,
-  "lecturas": 13
+  "lecturas": 14
  },
  "senal_ina": "fuerte",
  "fuentes": {
@@ -30,26 +30,26 @@ window.VIGIA = {
   "Ríos INA": true
  },
  "ultima_lectura": {
-  "Pronóstico SHN": "2026-11-30T13:00",
-  "Avisos SHN": "2026-11-30T13:00",
-  "Alturas SHN": "2026-11-30T13:00",
-  "Modelo SHN": "2026-11-30T13:00",
-  "Ríos INA": "2026-11-30T13:00"
+  "Pronóstico SHN": "2026-11-30T14:00",
+  "Avisos SHN": "2026-11-30T14:00",
+  "Alturas SHN": "2026-11-30T14:00",
+  "Modelo SHN": "2026-11-30T14:00",
+  "Ríos INA": "2026-11-30T14:00"
  },
  "modelo": {
   "inicializado": "2026-11-30T03:00",
-  "horas": 10.0,
+  "horas": 11.0,
   "usado": true,
   "atrasado": false,
   "vigente": true
  },
  "rio": {
   "estacion": "Rosario",
-  "nivel": 4.98,
-  "tendencia": 0.011,
+  "nivel": 4.95,
+  "tendencia": 0.007,
   "ajuste": 0.0,
   "umbral": 5.0,
-  "eta_dias": 1.7499999999999611
+  "eta_dias": 7.0
  },
  "escalera": {
   "centro": 3.5,
@@ -69,7 +69,7 @@ window.VIGIA = {
    "pico": 1.64,
    "eff": 1.64,
    "fuente": "modelo",
-   "plazo_h": 10.0,
+   "plazo_h": 9.0,
    "margen": 0.32,
    "etiqueta": null,
    "evento": "-",
@@ -100,7 +100,7 @@ window.VIGIA = {
    "pico": 1.7,
    "eff": 1.7,
    "fuente": "modelo",
-   "plazo_h": 11.0,
+   "plazo_h": 10.0,
    "margen": 0.33,
    "etiqueta": null,
    "evento": "-",
@@ -131,7 +131,7 @@ window.VIGIA = {
    "pico": 3.91,
    "eff": 3.91,
    "fuente": "modelo",
-   "plazo_h": 58.0,
+   "plazo_h": 57.0,
    "margen": 0.41,
    "etiqueta": "posible",
    "evento": "posible comp.",
@@ -162,7 +162,7 @@ window.VIGIA = {
    "pico": 3.5,
    "eff": 3.5,
    "fuente": "SHN",
-   "plazo_h": 61.0,
+   "plazo_h": 60.0,
    "margen": 0.41,
    "etiqueta": "alerta",
    "evento": "ALERTA comp.",
@@ -193,7 +193,7 @@ window.VIGIA = {
    "pico": 1.55,
    "eff": 1.55,
    "fuente": "modelo",
-   "plazo_h": 83.0,
+   "plazo_h": 82.0,
    "margen": 0.47,
    "etiqueta": null,
    "evento": "-",
@@ -575,9 +575,9 @@ window.VIGIA = {
  "bajante": {
   "ref": 0.4,
   "ahora": {
-   "hora": "2026-11-30T12:45",
-   "altura": 0.97,
-   "va": "subiendo"
+   "hora": "2026-11-30T13:45",
+   "altura": 0.88,
+   "va": "bajando"
   },
   "medidas_hoy": [
    {
