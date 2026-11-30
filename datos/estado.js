@@ -2,7 +2,7 @@
 window.VIGIA = {
  "ejemplo": false,
  "version": 1,
- "actualizado": "2026-11-30T08:00",
+ "actualizado": "2026-11-30T09:00",
  "referencia": "San Fernando",
  "nivel": "posible",
  "ocurriendo": false,
@@ -12,14 +12,14 @@ window.VIGIA = {
   "alerta": 2.9
  },
  "ultima_real": {
-  "hora": "2026-11-30T07:45",
-  "altura": 0.84,
+  "hora": "2026-11-30T08:45",
+  "altura": 0.73,
   "fresco": true
  },
  "medido_hoy": {
   "hora": "2026-11-30T00:45",
   "altura": 1.91,
-  "lecturas": 8
+  "lecturas": 9
  },
  "senal_ina": "fuerte",
  "fuentes": {
@@ -30,15 +30,15 @@ window.VIGIA = {
   "Ríos INA": true
  },
  "ultima_lectura": {
-  "Pronóstico SHN": "2026-11-30T08:00",
-  "Avisos SHN": "2026-11-30T08:00",
-  "Alturas SHN": "2026-11-30T08:00",
-  "Modelo SHN": "2026-11-30T08:00",
-  "Ríos INA": "2026-11-30T08:00"
+  "Pronóstico SHN": "2026-11-30T09:00",
+  "Avisos SHN": "2026-11-30T09:00",
+  "Alturas SHN": "2026-11-30T09:00",
+  "Modelo SHN": "2026-11-30T09:00",
+  "Ríos INA": "2026-11-30T09:00"
  },
  "modelo": {
   "inicializado": "2026-11-29T21:00",
-  "horas": 11.0,
+  "horas": 12.0,
   "usado": true,
   "atrasado": false,
   "vigente": true
@@ -60,7 +60,7 @@ window.VIGIA = {
    "pico": 1.61,
    "eff": 1.61,
    "fuente": "modelo",
-   "plazo_h": 15.0,
+   "plazo_h": 14.0,
    "margen": 0.36,
    "etiqueta": null,
    "evento": "-",
@@ -90,7 +90,7 @@ window.VIGIA = {
    "pico": 1.68,
    "eff": 1.68,
    "fuente": "modelo",
-   "plazo_h": 16.0,
+   "plazo_h": 15.0,
    "margen": 0.36,
    "etiqueta": null,
    "evento": "-",
@@ -120,7 +120,7 @@ window.VIGIA = {
    "pico": 3.73,
    "eff": 3.73,
    "fuente": "modelo",
-   "plazo_h": 63.0,
+   "plazo_h": 62.0,
    "margen": 0.42,
    "etiqueta": "posible",
    "evento": "posible comp.",
@@ -150,7 +150,7 @@ window.VIGIA = {
    "pico": 3.59,
    "eff": 3.59,
    "fuente": "modelo",
-   "plazo_h": 64.0,
+   "plazo_h": 63.0,
    "margen": 0.42,
    "etiqueta": "posible",
    "evento": "posible comp.",
@@ -531,8 +531,8 @@ window.VIGIA = {
  "bajante": {
   "ref": 0.4,
   "ahora": {
-   "hora": "2026-11-30T07:45",
-   "altura": 0.84,
+   "hora": "2026-11-30T08:45",
+   "altura": 0.73,
    "va": "bajando"
   },
   "medidas_hoy": [],
@@ -551,7 +551,7 @@ window.VIGIA = {
      0.88
     ],
     "mas_bajo": 0.24,
-    "en_curso": false,
+    "en_curso": true,
     "bajo_ref": true
    },
    {
