@@ -149,9 +149,10 @@ function chances(d) {
 // (01/12, v13e) El aviso del SHN sale de la MEMORIA del vigía (servidor v15): la página de avisos del SHN cambió y no se
 // puede leer. Se dice de cuándo es y que no se pudo confirmar, con enlace a la página del SHN.
 function notaAvisoMem() {
+  // (v13g, Fernando: corto) Antes era un párrafo; ahora lo justo: de cuándo es y dónde confirmarlo.
   const m = V.avisos_memoria;
-  return `Aviso oficial del SHN, <b>${m.manual ? "cargado a mano" : "leído"} ${cuando(m.leido)}</b>: desde entonces no podemos leer
-    su página de avisos, así que no está confirmado. <a href="https://www.hidro.gov.ar/oceanografia/AACRIOPLA.asp">Confirmalo en Hidrografía</a>.`;
+  return `Aviso oficial del SHN, ${m.manual ? "cargado" : "leído"} ${cuando(m.leido)}.
+    <a href="https://www.hidro.gov.ar/oceanografia/AACRIOPLA.asp">Confirmar en Hidrografía</a>.`;
 }
 
 // Caja de alerta: solo si hay algo. (24/11, pedido de Fernando) Primero, grande, CUÁNDO y CUÁNTO; después la chance de
