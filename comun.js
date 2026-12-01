@@ -178,7 +178,8 @@ const listaY = xs => xs.length < 2 ? (xs[0] || "") : xs.slice(0, -1).join(", ") 
 // (01/12, v13h) Una fuente está "cubierta" si lo que falta ya se dice en otro lado de la página: las alturas ("Altura
 // actual: ver en Hidrografía") y los avisos SOLO si hay uno en memoria (la caja de alerta dice de cuándo es y pide
 // confirmarlo). Sin aviso en memoria NO está cubierta: la página no sabe si hay alerta (01/12 09:00).
-const cubierta = n => n === "Alturas SHN" || (n === "Avisos SHN" && !!V.avisos_memoria);
+// (v13i) Y el pronóstico, si hay un boletín cargado a mano (servidor v16, `pron_memoria`).
+const cubierta = n => n === "Alturas SHN" || (n === "Avisos SHN" && !!V.avisos_memoria) || (n === "Pronóstico SHN" && !!V.pron_memoria);
 function atrasos() {
   // (v13h) La hora, el cartel y el texto salen SOLO de las fuentes caídas que no están cubiertas. Antes la hora era la
   // más vieja de todas: con el pronóstico caído hacía 1 h, el cartel decía "desde hace 17 horas" (las de las alturas) y

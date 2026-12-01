@@ -2,12 +2,12 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vigía de Marea · Tigre</title>
-<!-- ?v=13h: versión de estilo.css y comun.js. Cambiarla en las 4 páginas cada vez que cambie alguno de los dos
+<!-- ?v=13i: versión de estilo.css y comun.js. Cambiarla en las 4 páginas cada vez que cambie alguno de los dos
      (si no, el navegador puede usar uno guardado viejo con el HTML nuevo y la página queda en blanco, 30/11). -->
-<link rel="stylesheet" href="estilo.css?v=13h">
+<link rel="stylesheet" href="estilo.css?v=13i">
 <script src="datos/estado.js"></script>
 <script src="datos/ejemplos.js"></script>
-<script src="comun.js?v=13h"></script>
+<script src="comun.js?v=13i"></script>
 </head><body><main id="app"></main>
 <script>
 // "eff" = pico previsto + ajuste por río (lo mismo que usa el programa para las probabilidades).
@@ -149,10 +149,12 @@ function chances(d) {
 // (01/12, v13e) El aviso del SHN sale de la MEMORIA del vigía (servidor v15): la página de avisos del SHN cambió y no se
 // puede leer. Se dice de cuándo es y que no se pudo confirmar, con enlace a la página del SHN.
 function notaAvisoMem() {
-  // (v13g, Fernando: corto) Antes era un párrafo; ahora lo justo: de cuándo es y dónde confirmarlo.
-  const m = V.avisos_memoria;
-  return `Aviso oficial del SHN, ${m.manual ? "cargado" : "leído"} ${cuando(m.leido)}.
-    <a href="https://www.hidro.gov.ar/oceanografia/AACRIOPLA.asp">Confirmar en Hidrografía</a>.`;
+  // (v13g/v13i, Fernando: corto) De cuándo es lo último que se cargó (aviso o boletín) y dónde confirmarlo.
+  const a = V.avisos_memoria, p = V.pron_memoria, m = !a ? p : !p ? a : (p.leido > a.leido ? p : a);
+  // Con los dos cargados no sabemos de cuál sale el pico del día: texto neutro y enlace a los avisos (lo que puede ser alerta).
+  const url = a ? "https://www.hidro.gov.ar/oceanografia/AACRIOPLA.asp" : "https://www.hidro.gob.ar/Oceanografia/Pronostico.asp";
+  return `${a && p ? "Dato" : a ? "Aviso" : "Pronóstico"} oficial del SHN, ${m.manual ? "cargado" : "leído"} ${cuando(m.leido)}.
+    <a href="${url}">Confirmar en Hidrografía</a>.`;
 }
 
 // Caja de alerta: solo si hay algo. (24/11, pedido de Fernando) Primero, grande, CUÁNDO y CUÁNTO; después la chance de
@@ -170,7 +172,7 @@ function cajaAlerta() {
   // (29/11) Sin los días `cola`: son la bajada del pico del día anterior, no otra pleamar alta.
   const sost = V.dias.filter(x => !x.cola && !tapado(x) && x.eff >= V.umbrales.aviso).length;   // (30/11) sin picos repetidos
   const extras = [
-    d.fuente === "SHN" ? (V.avisos_memoria ? notaAvisoMem() : "Pronóstico oficial del SHN.") : "Lo marca el modelo del SHN; todavía no es pronóstico oficial.",
+    d.fuente === "SHN" ? (V.avisos_memoria || V.pron_memoria ? notaAvisoMem() : "Pronóstico oficial del SHN.") : "Lo marca el modelo del SHN; todavía no es pronóstico oficial.",
     sost > 1 ? `El agua se mantendría alta ${sost} días seguidos.` : "",
     d.compuesto ? "El Delta viene crecido (INA): con sudestada drena peor y puede subir más." : "",
     V.rio && V.rio.ajuste > 0 && !fueraExp(d) ? `Por el río alto (${V.rio.estacion} ${m2(V.rio.nivel)}) ya se le sumaron ${m2(V.rio.ajuste)}.` : ""
