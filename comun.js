@@ -175,11 +175,19 @@ const ORGANISMO = n => /SHN$/.test(n) ? "Hidrografía" : /INA$/.test(n) ? "INA" 
 const QUE_ES = {"Pronóstico SHN": "el pronóstico", "Avisos SHN": "los avisos", "Alturas SHN": "las alturas medidas",
                 "Modelo SHN": "el modelo", "Ríos INA": "los ríos"};
 const listaY = xs => xs.length < 2 ? (xs[0] || "") : xs.slice(0, -1).join(", ") + " y " + xs[xs.length - 1];
+// (01/12, v13h) Una fuente está "cubierta" si lo que falta ya se dice en otro lado de la página: las alturas ("Altura
+// actual: ver en Hidrografía") y los avisos SOLO si hay uno en memoria (la caja de alerta dice de cuándo es y pide
+// confirmarlo). Sin aviso en memoria NO está cubierta: la página no sabe si hay alerta (01/12 09:00).
+const cubierta = n => n === "Alturas SHN" || (n === "Avisos SHN" && !!V.avisos_memoria);
 function atrasos() {
+  // (v13h) La hora, el cartel y el texto salen SOLO de las fuentes caídas que no están cubiertas. Antes la hora era la
+  // más vieja de todas: con el pronóstico caído hacía 1 h, el cartel decía "desde hace 17 horas" (las de las alturas) y
+  // salía enseguida, salteando las 6 h de línea gris.
   const ul = V.ultima_lectura || {}, por = {};
   for (const [n, ok] of Object.entries(V.fuentes || {})) {
     const o = ORGANISMO(n), g = por[o] = por[o] || {org: o, mal: [], bien: [], t: undefined};
     if (ok) { g.bien.push(n); continue; }
+    if (cubierta(n)) continue;
     const t = ul[n] || null;
     g.mal.push(n);
     g.t = g.t === undefined ? t : (g.t === null || t === null) ? null : (t < g.t ? t : g.t);
@@ -187,13 +195,12 @@ function atrasos() {
   return Object.values(por).filter(g => g.mal.length).map(g => ({
     org: g.org, t: g.t, horas: g.t ? (new Date(V.actualizado) - new Date(g.t)) / 36e5 : null,
     // todo = no se pudo leer NINGUNA fuente de ese organismo; si no, `que` dice cuáles faltan y `resto` cuáles andan
-    todo: !g.bien.length, que: listaY(g.mal.map(n => QUE_ES[n] || n)), resto: listaY(g.bien.map(n => QUE_ES[n] || n)),
-    soloAlturas: g.mal.length === 1 && g.mal[0] === "Alturas SHN",
-    // (01/12, v13f, Fernando) Lo que falta ya está dicho en otro lado de la página, así que sin cartel ni línea gris:
-    // las alturas ("Altura actual: ver en Hidrografía") y los avisos SOLO si hay uno en memoria (la caja de alerta dice
-    // que fue cargado a mano o leído antes y pide confirmarlo). Sin aviso en memoria el cartel queda: la página no sabe
-    // si el SHN emitió una alerta (01/12 09:00: bajó de alerta sin ninguna pista).
-    cubierto: g.mal.every(n => n === "Alturas SHN" || (n === "Avisos SHN" && !!V.avisos_memoria))}));
+    todo: !g.bien.length && g.mal.length === Object.keys(V.fuentes).filter(n => ORGANISMO(n) === g.org).length,
+    que: listaY(g.mal.map(n => QUE_ES[n] || n)), resto: listaY(g.bien.map(n => QUE_ES[n] || n)),
+    soloAlturas: false, cubierto: false,
+    // (v13h) Avisos caídos SIN ninguno en memoria: cartel enseguida, sin esperar las 6 h. Es la fuente que puede cambiar
+    // el nivel (alerta) y la página no sabe si hay una.
+    avisosSinMem: g.mal.includes("Avisos SHN")}));
 }
 
 function avisosArriba() {
@@ -218,12 +225,12 @@ function avisosArriba() {
   // (01/12, v13b, Fernando) Si lo único que falta son las alturas medidas, sin cartel: la línea "Altura actual en San
   // Fernando: ver en Hidrografía" de la portada ya lo dice y manda a la tabla del SHN. El pronóstico no cambia.
   for (const a of atrasos())
-    if (a.horas !== null && a.horas > HORAS_VIEJO && !a.cubierto)
+    if ((a.horas !== null && a.horas > HORAS_VIEJO || a.avisosSinMem) && !a.cubierto)
       h += a.todo
         ? `<div class="viejo">⏸️ ${SITIO[a.org] || a.org} no responde desde hace ${Math.floor(a.horas)} horas.
             Si hay riesgo de marea alta, consultá directamente su página.</div>`
         : `<div class="viejo">⏸️ Sin ${a.que} de ${a.soloAlturas ? SITIO_ALTURAS : (SITIO[a.org] || a.org)} desde hace
-            ${Math.floor(a.horas)} horas. ${a.resto[0].toUpperCase() + a.resto.slice(1)} se ${a.resto.includes(" y ") ? "siguen" : "sigue"} leyendo bien.</div>`;
+            ${Math.floor(a.horas)} horas.${a.resto ? ` ${a.resto[0].toUpperCase() + a.resto.slice(1)} se ${a.resto.includes(" y ") ? "siguen" : "sigue"} leyendo bien.` : ""}</div>`;
   return h;
 }
 
