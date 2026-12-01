@@ -152,13 +152,13 @@ function notaAvisoMem(d) {
   // (v13j) De qué carga sale el pico de ESTE día. Un boletín del SHN cubre como mucho el día siguiente: si el pico está a
   // más de 24 h de la carga del boletín, sale del aviso. (Antes se mostraba la carga más reciente: el 01/12 la caja del
   // jueves 02:00, que sale de la Alerta Nº 1 cargada a las 10:22, decía "cargado hoy 12:29 h", la hora del boletín.)
-  // La hora va como "(cargado a mano a las hh:mm)" para que no se confunda con la hora de la marea.
+  // (v13k) La hora va como "(visto a las hh:mm)" —sin "cargado a mano", pedido de Fernando— para que no se confunda con la hora de la marea.
   const a = V.avisos_memoria, p = V.pron_memoria;
   const lejos = p && d && (tDia(d) - new Date(p.leido)) / 36e5 > 24;
   const m = a && (!p || lejos) ? a : p && !a ? p : a && p && !lejos ? null : a;
   const quien = m === a ? "Aviso" : "Pronóstico";
   const url = m === p ? "https://www.hidro.gob.ar/Oceanografia/Pronostico.asp" : "https://www.hidro.gov.ar/oceanografia/AACRIOPLA.asp";
-  const cuandoCarga = x => `${x.manual ? "cargado a mano" : "leído"} ${cuando(x.leido).startsWith("hoy") ? "a las " + hhmm(x.leido) : "el " + ddmm(x.leido) + " a las " + hhmm(x.leido)}`;
+  const cuandoCarga = x => `visto ${cuando(x.leido).startsWith("hoy") ? "a las " + hhmm(x.leido) : "el " + ddmm(x.leido) + " a las " + hhmm(x.leido)}`;
   if (!m) return `Dato oficial del SHN (aviso ${cuandoCarga(a)}; pronóstico ${cuandoCarga(p)}).
     <a href="https://www.hidro.gov.ar/oceanografia/AACRIOPLA.asp">Confirmar en Hidrografía</a>.`;
   return `${quien} oficial del SHN (${cuandoCarga(m)}). <a href="${url}">Confirmar en Hidrografía</a>.`;
