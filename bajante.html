@@ -49,7 +49,7 @@ function fila(b) {
   const fuente = `<span class="chip" style="white-space:nowrap">${b.fuente === "SHN" ? "pronóstico SHN" : ref}</span>`;
   return `<div class="bj${b.bajo_ref ? " bajo" : ""}">
     <span class="h">${hhmm(b.t)}</span><span class="a">${m2b(b.altura)} m</span>
-    <span class="d">${b.en_curso ? `<b>en curso</b>${B.ahora ? ` · ahora ${m2b(B.ahora.altura)}&nbsp;m` : ""}<br>` : ""}${b.bajo_ref ? "🔻 " : ""}Tigre ~${horaT(b.t)}<br>${fuente}</span>${r}</div>`;
+    <span class="d">${b.en_curso ? `<b>en curso</b>${B.ahora && medidoAlDia() ? ` · ahora ${m2b(B.ahora.altura)}&nbsp;m` : ""}<br>` : ""}${b.bajo_ref ? "🔻 " : ""}Tigre ~${horaT(b.t)}<br>${fuente}</span>${r}</div>`;
 }
 function filaMedida(b) {
   return `<div class="bj medida"><span class="h">${hhmm(b.t)}</span><span class="a">${m2b(b.altura)} m</span>
@@ -68,6 +68,10 @@ function porDia() {
 
 function ahoraTxt() {
   const a = B.ahora;
+  // (01/12, v13d, Fernando) "Ahora" solo si lo medido está llegando EN VIVO (SHN o INA, `medidoAlDia` en comun.js).
+  // B.ahora sale de la base: con el CSV cargado a mano decía "Ahora: 1,20 m (hoy 06:45 h), bajando" y así iba a quedar
+  // hasta el próximo CSV. Sin dato en vivo, enlace a la tabla del SHN (lo mismo que la portada).
+  if (!medidoAlDia()) return `<p class="ahora">Altura actual en San Fernando: <a href="${URL_ALTURAS}">ver en Hidrografía</a>.</p>`;
   if (!a) return "";
   const va = a.va === "subiendo" ? "subiendo ↑" : a.va === "bajando" ? "bajando ↓" : a.va === "quieta" ? "casi quieta" : "";
   return `<p class="ahora">Ahora en San Fernando: <b>${m2(a.altura)}</b> (${cuando(a.hora)})${va ? `, <b>${va}</b>` : ""}.</p>`;
