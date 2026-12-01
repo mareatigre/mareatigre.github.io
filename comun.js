@@ -17,6 +17,10 @@ const NIVELES = {
 // Contra: 6 h es media marea; por eso la hora de actualización se muestra siempre arriba.
 // (20/11) Se usa también para las fuentes: hasta 6 h sin leer, línea gris; más, cartel.
 const HORAS_VIEJO = 6;
+// (01/12) Tabla de alturas medidas del SHN (la página nueva; alturashorarias.asp redirige acá).
+const URL_ALTURAS = "https://www.hidro.gob.ar/oceanografia/AlturasMareas.asp";
+// (01/12, v13b, Fernando) Dato medido utilizable: existe y tiene menos de HORAS_VIEJO (el servidor lo marca `fresco`).
+const medidoAlDia = () => !!(V.ultima_real && V.ultima_real.fresco !== false);
 
 const m2 = x => x.toFixed(2).replace(".", ",") + " m";
 const fecha = s => new Date(s + "T12:00");
@@ -205,9 +209,11 @@ function avisosArriba() {
   // El cartel vuelve solo si hace más de HORAS_VIEJO que no se puede leer: ahí sí cambia lo que la página sabe.
   const SITIO = {"Hidrografía": `<a href="https://www.hidro.gob.ar/Oceanografia/Pronostico.asp">Hidrografía</a>`,
                  "INA": `<a href="https://alerta.ina.gob.ar/a5/diario/reporte_diario">INA</a>`};
-  const SITIO_ALTURAS = `<a href="https://www.hidro.gob.ar/oceanografia/AlturasMareas.asp">Hidrografía</a>`;
+  const SITIO_ALTURAS = `<a href="${URL_ALTURAS}">Hidrografía</a>`;
+  // (01/12, v13b, Fernando) Si lo único que falta son las alturas medidas, sin cartel: la línea "Altura actual en San
+  // Fernando: ver en Hidrografía" de la portada ya lo dice y manda a la tabla del SHN. El pronóstico no cambia.
   for (const a of atrasos())
-    if (a.horas !== null && a.horas > HORAS_VIEJO)
+    if (a.horas !== null && a.horas > HORAS_VIEJO && !a.soloAlturas)
       h += a.todo
         ? `<div class="viejo">⏸️ ${SITIO[a.org] || a.org} no responde desde hace ${Math.floor(a.horas)} horas.
             Si hay riesgo de marea alta, consultá directamente su página.</div>`
@@ -249,7 +255,8 @@ function cabecera(activa) {
   const mo = V.modelo, atras = mo && (mo.atrasado ?? mo.vigente === false), usado = mo && (mo.usado ?? mo.vigente);
   const notaModelo = !atras ? "" : `<p class="actualizado chico mut" style="margin-top:-8px">Última versión del modelo de Hidrografía: ${versionModelo()}</p>`;
   // (20/11) Organismo que no respondió en esta corrida: en gris, la última vez que se leyó bien.
-  const notaFuentes = atrasos().map(a => `<p class="actualizado chico mut" style="margin-top:-8px">` +
+  // (v13b) Sin la línea de las alturas cuando son lo único que falta: va en la portada ("ver en Hidrografía").
+  const notaFuentes = atrasos().filter(a => !a.soloAlturas).map(a => `<p class="actualizado chico mut" style="margin-top:-8px">` +
     (a.todo ? (a.t ? `Últimos datos de ${a.org}: ${cuando(a.t)}` : `${a.org} no respondió en la última consulta`)
             : (a.t ? `Últimas ${a.soloAlturas ? "alturas medidas" : "lecturas"} de ${a.org}: ${cuando(a.t)}`
                    : `Sin ${a.que} de ${a.org} en la última consulta`)) + `</p>`).join("");
