@@ -158,10 +158,9 @@ function notaAvisoMem(d) {
   const m = a && (!p || lejos) ? a : p && !a ? p : a && p && !lejos ? null : a;
   const quien = m === a ? "Aviso" : "Pronóstico";
   const url = m === p ? "https://www.hidro.gob.ar/Oceanografia/Pronostico.asp" : "https://www.hidro.gov.ar/oceanografia/AACRIOPLA.asp";
-  const cuandoCarga = x => `visto ${cuando(x.leido).startsWith("hoy") ? "a las " + hhmm(x.leido) : "el " + ddmm(x.leido) + " a las " + hhmm(x.leido)}`;
-  if (!m) return `Dato oficial del SHN (aviso ${cuandoCarga(a)}; pronóstico ${cuandoCarga(p)}).
-    <a href="https://www.hidro.gov.ar/oceanografia/AACRIOPLA.asp">Confirmar en Hidrografía</a>.`;
-  return `${quien} oficial del SHN (${cuandoCarga(m)}). <a href="${url}">Confirmar en Hidrografía</a>.`;
+  // (v13l) Sin hora: la hora de carga (10:22) quedaba vieja aunque cada chequeo confirmara el mismo aviso. El link alcanza.
+  if (!m) return `Aviso y pronóstico oficiales del SHN. <a href="https://www.hidro.gov.ar/oceanografia/AACRIOPLA.asp">Confirmar en Hidrografía</a>.`;
+  return `${quien} oficial del SHN. <a href="${url}">Confirmar en Hidrografía</a>.`;
 }
 
 // Caja de alerta: solo si hay algo. (24/11, pedido de Fernando) Primero, grande, CUÁNDO y CUÁNTO; después la chance de
