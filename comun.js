@@ -166,15 +166,25 @@ const versionModelo = () => V.modelo && V.modelo.inicializado ? `${ddmm(V.modelo
 // t = null: no sabemos desde cuándo (estado.js viejo, o la fuente todavía no se leyó nunca con la v7).
 // Devuelve [{org, t, horas}], con horas = cuánto antes de la corrida fue esa lectura (null si no se sabe).
 const ORGANISMO = n => /SHN$/.test(n) ? "Hidrografía" : /INA$/.test(n) ? "INA" : n;
+// (01/12, v13a) Qué es cada fuente, dicho en corto. Sirve para no decir "Hidrografía no responde" cuando lo que falla es
+// UNA de sus cuatro fuentes (el 01/12 cayeron solo las alturas medidas y el pronóstico, los avisos y el modelo andaban).
+const QUE_ES = {"Pronóstico SHN": "el pronóstico", "Avisos SHN": "los avisos", "Alturas SHN": "las alturas medidas",
+                "Modelo SHN": "el modelo", "Ríos INA": "los ríos"};
+const listaY = xs => xs.length < 2 ? (xs[0] || "") : xs.slice(0, -1).join(", ") + " y " + xs[xs.length - 1];
 function atrasos() {
   const ul = V.ultima_lectura || {}, por = {};
   for (const [n, ok] of Object.entries(V.fuentes || {})) {
-    if (ok) continue;
-    const o = ORGANISMO(n), t = ul[n] || null;
-    por[o] = !(o in por) ? t : (por[o] === null || t === null) ? null : (t < por[o] ? t : por[o]);
+    const o = ORGANISMO(n), g = por[o] = por[o] || {org: o, mal: [], bien: [], t: undefined};
+    if (ok) { g.bien.push(n); continue; }
+    const t = ul[n] || null;
+    g.mal.push(n);
+    g.t = g.t === undefined ? t : (g.t === null || t === null) ? null : (t < g.t ? t : g.t);
   }
-  return Object.entries(por).map(([org, t]) =>
-    ({org, t, horas: t ? (new Date(V.actualizado) - new Date(t)) / 36e5 : null}));
+  return Object.values(por).filter(g => g.mal.length).map(g => ({
+    org: g.org, t: g.t, horas: g.t ? (new Date(V.actualizado) - new Date(g.t)) / 36e5 : null,
+    // todo = no se pudo leer NINGUNA fuente de ese organismo; si no, `que` dice cuáles faltan y `resto` cuáles andan
+    todo: !g.bien.length, que: listaY(g.mal.map(n => QUE_ES[n] || n)), resto: listaY(g.bien.map(n => QUE_ES[n] || n)),
+    soloAlturas: g.mal.length === 1 && g.mal[0] === "Alturas SHN"}));
 }
 
 function avisosArriba() {
@@ -195,10 +205,14 @@ function avisosArriba() {
   // El cartel vuelve solo si hace más de HORAS_VIEJO que no se puede leer: ahí sí cambia lo que la página sabe.
   const SITIO = {"Hidrografía": `<a href="https://www.hidro.gob.ar/Oceanografia/Pronostico.asp">Hidrografía</a>`,
                  "INA": `<a href="https://alerta.ina.gob.ar/a5/diario/reporte_diario">INA</a>`};
+  const SITIO_ALTURAS = `<a href="https://www.hidro.gob.ar/oceanografia/AlturasMareas.asp">Hidrografía</a>`;
   for (const a of atrasos())
     if (a.horas !== null && a.horas > HORAS_VIEJO)
-      h += `<div class="viejo">⏸️ ${SITIO[a.org] || a.org} no responde desde hace ${Math.floor(a.horas)} horas.
-        Si hay riesgo de marea alta, consultá directamente su página.</div>`;
+      h += a.todo
+        ? `<div class="viejo">⏸️ ${SITIO[a.org] || a.org} no responde desde hace ${Math.floor(a.horas)} horas.
+            Si hay riesgo de marea alta, consultá directamente su página.</div>`
+        : `<div class="viejo">⏸️ Sin ${a.que} de ${a.soloAlturas ? SITIO_ALTURAS : (SITIO[a.org] || a.org)} desde hace
+            ${Math.floor(a.horas)} horas. ${a.resto[0].toUpperCase() + a.resto.slice(1)} se ${a.resto.includes(" y ") ? "siguen" : "sigue"} leyendo bien.</div>`;
   return h;
 }
 
@@ -236,7 +250,9 @@ function cabecera(activa) {
   const notaModelo = !atras ? "" : `<p class="actualizado chico mut" style="margin-top:-8px">Última versión del modelo de Hidrografía: ${versionModelo()}</p>`;
   // (20/11) Organismo que no respondió en esta corrida: en gris, la última vez que se leyó bien.
   const notaFuentes = atrasos().map(a => `<p class="actualizado chico mut" style="margin-top:-8px">` +
-    (a.t ? `Últimos datos de ${a.org}: ${cuando(a.t)}` : `${a.org} no respondió en la última consulta`) + `</p>`).join("");
+    (a.todo ? (a.t ? `Últimos datos de ${a.org}: ${cuando(a.t)}` : `${a.org} no respondió en la última consulta`)
+            : (a.t ? `Últimas ${a.soloAlturas ? "alturas medidas" : "lecturas"} de ${a.org}: ${cuando(a.t)}`
+                   : `Sin ${a.que} de ${a.org} en la última consulta`)) + `</p>`).join("");
   return `<header class="top"><a class="marca" href="${enl('index.html')}">🌊 Vigía de Marea · Tigre</a>
     <nav>${L.filter(l => l[0] !== activa).map(l => `<a href="${enl(l[0])}">${l[1]}</a>`).join("")}</nav></header>
     <p class="actualizado">Última actualización: <b>${cuando(V.actualizado)}</b></p>${notaModelo}${notaFuentes}`;
