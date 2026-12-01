@@ -51,12 +51,23 @@ function regla() {
   if (ina) comp.push(["INA", ina.pico]);
   const mo = modeloMismoPico(max);
   if (mo) comp.push(["Modelo", mo.pico]);
-  const ocupadas = [V.umbrales.compuesto, V.umbrales.aviso, V.umbrales.alerta];
-  comp.forEach(([nom, v]) => {
-    const yi = y(v), choca = ocupadas.some(u => Math.abs(u - v) < 0.15);
-    ocupadas.push(v);
+  // (01/12, v13c) Textos sin pisarse. Antes: si dos líneas quedaban a menos de 15 cm, el segundo texto bajaba 16 px, y
+  // si el segundo era el MÁS ALTO (modelo 3,80 sobre INA 3,68) caía encima del otro. Ahora se ordenan de arriba hacia
+  // abajo, cada texto al menos SEP px debajo del anterior. Si el grupo choca con los textos de 2,40 / 2,50 / 2,90, se
+  // corre ENTERO hacia el lado libre más cercano (primero se prueba hacia arriba), así no quedan lejos de sus líneas.
+  // Las líneas punteadas no se mueven: solo el texto.
+  const SEP = 14;                                            // px: alto de un texto de 11,5 px más un poco de aire
+  const ocupY = marcas.map(([v, , , dy]) => y(v) + dy);      // dónde quedaron los textos de los umbrales
+  comp.sort((a, b) => b[1] - a[1]);
+  const pos = [];
+  comp.forEach(([, v], i) => pos.push(Math.max(y(v) + 4, i ? pos[i - 1] + SEP : -Infinity)));
+  const libre = d => pos.every(p => p + d >= top + 8 && p + d <= bot && ocupY.every(o => Math.abs(o - (p + d)) >= SEP));
+  let corr = 0;
+  for (let k = 0; k <= 120; k += 2) { if (libre(-k)) { corr = -k; break; } if (libre(k)) { corr = k; break; } }
+  comp.forEach(([nom, v], i) => {
+    const yi = y(v);
     s += `<line x1="${x0 - 4}" x2="${x0 + ancho + 6}" y1="${yi}" y2="${yi}" stroke="${css('--ink')}" stroke-width="1.5" stroke-dasharray="2 3"/>`;
-    s += `<text x="${x0 + ancho + 10}" y="${yi + (choca ? 16 : 4)}" font-size="11.5" fill="${css('--ink')}">${nom} ${m2(v)}</text>`;
+    s += `<text x="${x0 + ancho + 10}" y="${pos[i] + corr}" font-size="11.5" fill="${css('--ink')}">${nom} ${m2(v)}</text>`;
   });
   // El número va DENTRO de la barra (en blanco), así no lo pisan las líneas de 2,40 / 2,50 / 2,90.
   // Si la barra es muy baja para que entre, va arriba de la franja clara.
