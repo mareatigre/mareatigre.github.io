@@ -2,7 +2,7 @@
 window.VIGIA = {
  "ejemplo": false,
  "version": 1,
- "actualizado": "2026-12-01T05:00",
+ "actualizado": "2026-12-01T06:00",
  "referencia": "San Fernando",
  "nivel": "alerta",
  "ocurriendo": false,
@@ -22,15 +22,15 @@ window.VIGIA = {
   "Ríos INA": true
  },
  "ultima_lectura": {
-  "Pronóstico SHN": "2026-12-01T05:00",
-  "Avisos SHN": "2026-12-01T05:00",
+  "Pronóstico SHN": "2026-12-01T06:00",
+  "Avisos SHN": "2026-12-01T06:00",
   "Alturas SHN": "2026-11-30T19:00",
-  "Modelo SHN": "2026-12-01T05:00",
-  "Ríos INA": "2026-12-01T05:00"
+  "Modelo SHN": "2026-12-01T06:00",
+  "Ríos INA": "2026-12-01T06:00"
  },
  "modelo": {
   "inicializado": "2026-11-30T21:00",
-  "horas": 8.0,
+  "horas": 9.0,
   "usado": true,
   "atrasado": false,
   "vigente": true
@@ -57,12 +57,12 @@ window.VIGIA = {
  "dias": [
   {
    "fecha": "2026-12-01",
-   "hora": "04:00",
-   "pico": 1.49,
-   "eff": 1.49,
+   "hora": "05:00",
+   "pico": 1.3,
+   "eff": 1.3,
    "fuente": "modelo",
    "plazo_h": 0.0,
-   "margen": 0.21,
+   "margen": 0.22,
    "etiqueta": null,
    "evento": "-",
    "compuesto": false,
@@ -75,8 +75,8 @@ window.VIGIA = {
     "4.30": 0
    },
    "rango": [
-    1.22,
-    1.76
+    1.02,
+    1.58
    ],
    "ina": {
     "pico": 1.97,
@@ -92,7 +92,7 @@ window.VIGIA = {
    "pico": 3.8,
    "eff": 3.8,
    "fuente": "modelo",
-   "plazo_h": 42.0,
+   "plazo_h": 41.0,
    "margen": 0.4,
    "etiqueta": "posible",
    "evento": "posible comp.",
@@ -123,7 +123,7 @@ window.VIGIA = {
    "pico": 3.5,
    "eff": 3.5,
    "fuente": "SHN",
-   "plazo_h": 45.0,
+   "plazo_h": 44.0,
    "margen": 0.39,
    "etiqueta": "alerta",
    "evento": "ALERTA comp.",
@@ -131,14 +131,14 @@ window.VIGIA = {
    "parcial": false,
    "cola": false,
    "prob": {
-    "3.10": 84,
+    "3.10": 85,
     "3.50": 50,
-    "3.90": 16,
+    "3.90": 15,
     "4.30": 2
    },
    "rango": [
-    2.99,
-    4.01
+    3.0,
+    4.0
    ],
    "ina": {
     "pico": 3.66,
@@ -154,7 +154,7 @@ window.VIGIA = {
    "pico": 1.53,
    "eff": 1.53,
    "fuente": "modelo",
-   "plazo_h": 67.0,
+   "plazo_h": 66.0,
    "margen": 0.42,
    "etiqueta": null,
    "evento": "-",
