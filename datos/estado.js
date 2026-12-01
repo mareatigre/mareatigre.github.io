@@ -2,9 +2,9 @@
 window.VIGIA = {
  "ejemplo": false,
  "version": 1,
- "actualizado": "2026-12-01T10:00",
+ "actualizado": "2026-12-01T10:23",
  "referencia": "San Fernando",
- "nivel": "posible",
+ "nivel": "alerta",
  "ocurriendo": false,
  "umbrales": {
   "compuesto": 2.4,
@@ -23,23 +23,27 @@ window.VIGIA = {
   "lecturas": 7
  },
  "senal_ina": "fuerte",
+ "avisos_memoria": {
+  "leido": "2026-12-01T10:22",
+  "manual": true
+ },
  "fuentes": {
   "Pronóstico SHN": true,
-  "Avisos SHN": true,
+  "Avisos SHN": false,
   "Alturas SHN": false,
   "Modelo SHN": true,
   "Ríos INA": true
  },
  "ultima_lectura": {
-  "Pronóstico SHN": "2026-12-01T10:00",
+  "Pronóstico SHN": "2026-12-01T10:23",
   "Avisos SHN": "2026-12-01T10:00",
   "Alturas SHN": "2026-11-30T19:00",
-  "Modelo SHN": "2026-12-01T10:00",
-  "Ríos INA": "2026-12-01T10:00"
+  "Modelo SHN": "2026-12-01T10:23",
+  "Ríos INA": "2026-12-01T10:23"
  },
  "modelo": {
   "inicializado": "2026-12-01T03:00",
-  "horas": 7.0,
+  "horas": 7.4,
   "usado": true,
   "atrasado": false,
   "vigente": true
@@ -52,7 +56,16 @@ window.VIGIA = {
   "umbral": 5.0,
   "eta_dias": null
  },
- "escalera": null,
+ "escalera": {
+  "centro": 3.5,
+  "paso": 0.4,
+  "cols": [
+   3.1,
+   3.5,
+   3.9,
+   4.3
+  ]
+ },
  "sube_al_final": false,
  "dias": [
   {
@@ -61,7 +74,7 @@ window.VIGIA = {
    "pico": 1.22,
    "eff": 1.22,
    "fuente": "modelo",
-   "plazo_h": 13.0,
+   "plazo_h": 12.6,
    "margen": 0.32,
    "etiqueta": null,
    "evento": "-",
@@ -69,9 +82,10 @@ window.VIGIA = {
    "parcial": false,
    "cola": false,
    "prob": {
-    "2.40": 0,
-    "2.50": 0,
-    "2.90": 0
+    "3.10": 0,
+    "3.50": 0,
+    "3.90": 0,
+    "4.30": 0
    },
    "rango": [
     0.81,
@@ -91,7 +105,7 @@ window.VIGIA = {
    "pico": 3.77,
    "eff": 3.77,
    "fuente": "modelo",
-   "plazo_h": 37.0,
+   "plazo_h": 36.6,
    "margen": 0.39,
    "etiqueta": "posible",
    "evento": "posible comp.",
@@ -99,9 +113,10 @@ window.VIGIA = {
    "parcial": false,
    "cola": false,
    "prob": {
-    "2.40": 100,
-    "2.50": 100,
-    "2.90": 99
+    "3.10": 96,
+    "3.50": 75,
+    "3.90": 37,
+    "4.30": 9
    },
    "rango": [
     3.27,
@@ -117,25 +132,26 @@ window.VIGIA = {
   },
   {
    "fecha": "2026-12-03",
-   "hora": "00:00",
-   "pico": 3.75,
-   "eff": 3.75,
-   "fuente": "modelo",
-   "plazo_h": 38.0,
-   "margen": 0.4,
-   "etiqueta": "posible",
-   "evento": "posible comp.",
+   "hora": "02:00",
+   "pico": 3.5,
+   "eff": 3.5,
+   "fuente": "SHN",
+   "plazo_h": 39.6,
+   "margen": 0.39,
+   "etiqueta": "alerta",
+   "evento": "ALERTA comp.",
    "compuesto": true,
    "parcial": false,
-   "cola": true,
+   "cola": false,
    "prob": {
-    "2.40": 100,
-    "2.50": 100,
-    "2.90": 98
+    "3.10": 85,
+    "3.50": 50,
+    "3.90": 15,
+    "4.30": 2
    },
    "rango": [
-    3.24,
-    4.26
+    3.01,
+    3.99
    ],
    "ina": {
     "pico": 3.68,
@@ -143,7 +159,7 @@ window.VIGIA = {
     "alto": 4.04,
     "borde": false
    },
-   "fuera_exp": true
+   "fuera_exp": false
   },
   {
    "fecha": "2026-12-04",
@@ -151,7 +167,7 @@ window.VIGIA = {
    "pico": 1.55,
    "eff": 1.55,
    "fuente": "modelo",
-   "plazo_h": 62.0,
+   "plazo_h": 61.6,
    "margen": 0.41,
    "etiqueta": null,
    "evento": "-",
@@ -159,9 +175,10 @@ window.VIGIA = {
    "parcial": false,
    "cola": true,
    "prob": {
-    "2.40": 2,
-    "2.50": 1,
-    "2.90": 0
+    "3.10": 0,
+    "3.50": 0,
+    "3.90": 0,
+    "4.30": 0
    },
    "rango": [
     1.03,
@@ -181,7 +198,7 @@ window.VIGIA = {
    "pico": 1.67,
    "eff": 1.67,
    "fuente": "modelo",
-   "plazo_h": 87.0,
+   "plazo_h": 86.6,
    "margen": 0.47,
    "etiqueta": null,
    "evento": "-",
@@ -189,9 +206,10 @@ window.VIGIA = {
    "parcial": true,
    "cola": false,
    "prob": {
-    "2.40": 6,
-    "2.50": 4,
-    "2.90": 0
+    "3.10": 0,
+    "3.50": 0,
+    "3.90": 0,
+    "4.30": 0
    },
    "rango": [
     1.07,
@@ -587,7 +605,7 @@ window.VIGIA = {
      0.94
     ],
     "mas_bajo": 0.29,
-    "en_curso": false,
+    "en_curso": true,
     "bajo_ref": true
    },
    {
