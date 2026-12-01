@@ -188,7 +188,12 @@ function atrasos() {
     org: g.org, t: g.t, horas: g.t ? (new Date(V.actualizado) - new Date(g.t)) / 36e5 : null,
     // todo = no se pudo leer NINGUNA fuente de ese organismo; si no, `que` dice cuáles faltan y `resto` cuáles andan
     todo: !g.bien.length, que: listaY(g.mal.map(n => QUE_ES[n] || n)), resto: listaY(g.bien.map(n => QUE_ES[n] || n)),
-    soloAlturas: g.mal.length === 1 && g.mal[0] === "Alturas SHN"}));
+    soloAlturas: g.mal.length === 1 && g.mal[0] === "Alturas SHN",
+    // (01/12, v13f, Fernando) Lo que falta ya está dicho en otro lado de la página, así que sin cartel ni línea gris:
+    // las alturas ("Altura actual: ver en Hidrografía") y los avisos SOLO si hay uno en memoria (la caja de alerta dice
+    // que fue cargado a mano o leído antes y pide confirmarlo). Sin aviso en memoria el cartel queda: la página no sabe
+    // si el SHN emitió una alerta (01/12 09:00: bajó de alerta sin ninguna pista).
+    cubierto: g.mal.every(n => n === "Alturas SHN" || (n === "Avisos SHN" && !!V.avisos_memoria))}));
 }
 
 function avisosArriba() {
@@ -213,7 +218,7 @@ function avisosArriba() {
   // (01/12, v13b, Fernando) Si lo único que falta son las alturas medidas, sin cartel: la línea "Altura actual en San
   // Fernando: ver en Hidrografía" de la portada ya lo dice y manda a la tabla del SHN. El pronóstico no cambia.
   for (const a of atrasos())
-    if (a.horas !== null && a.horas > HORAS_VIEJO && !a.soloAlturas)
+    if (a.horas !== null && a.horas > HORAS_VIEJO && !a.cubierto)
       h += a.todo
         ? `<div class="viejo">⏸️ ${SITIO[a.org] || a.org} no responde desde hace ${Math.floor(a.horas)} horas.
             Si hay riesgo de marea alta, consultá directamente su página.</div>`
@@ -256,7 +261,7 @@ function cabecera(activa) {
   const notaModelo = !atras ? "" : `<p class="actualizado chico mut" style="margin-top:-8px">Última versión del modelo de Hidrografía: ${versionModelo()}</p>`;
   // (20/11) Organismo que no respondió en esta corrida: en gris, la última vez que se leyó bien.
   // (v13b) Sin la línea de las alturas cuando son lo único que falta: va en la portada ("ver en Hidrografía").
-  const notaFuentes = atrasos().filter(a => !a.soloAlturas).map(a => `<p class="actualizado chico mut" style="margin-top:-8px">` +
+  const notaFuentes = atrasos().filter(a => !a.cubierto).map(a => `<p class="actualizado chico mut" style="margin-top:-8px">` +
     (a.todo ? (a.t ? `Últimos datos de ${a.org}: ${cuando(a.t)}` : `${a.org} no respondió en la última consulta`)
             : (a.t ? `Últimas ${a.soloAlturas ? "alturas medidas" : "lecturas"} de ${a.org}: ${cuando(a.t)}`
                    : `Sin ${a.que} de ${a.org} en la última consulta`)) + `</p>`).join("");
