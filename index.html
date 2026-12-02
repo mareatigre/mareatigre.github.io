@@ -9,6 +9,27 @@
 <script src="datos/ejemplos.js"></script>
 <script src="comun.js?v=13i"></script>
 <script src="datos/onda.js"></script>  <!-- (v18) alturas leídas del SHN por el buzón; si no está, la página sigue igual -->
+<script>
+// (v18d, 02/12, pedido de Fernando) Durante una sudestada OFICIAL (aviso o alerta del SHN con alturas previstas por
+// estación), la portada abre directamente "La onda": desde VENTANA_ANTES_H antes de la primera hora prevista (La Plata)
+// hasta VENTANA_DESPUES_H después de la última (San Fernando). Horas elegidas por Claude, sin datos: cambiarlas acá.
+// No redirige si el buzón tiene más de 3 h (la onda estaría vieja), con ?hoy (el enlace "Hoy" de la onda) ni con ?ej.
+const VENTANA_ANTES_H = 4, VENTANA_DESPUES_H = 4;   // (Fernando, 02/12 07:52: 4 h antes de La Plata, 4 h después de San Fernando)
+window.ONDA_ACTIVA = (() => { try {
+  const O = window.ONDA; if (!O || Date.now() - new Date(O.escrito) > 3 * 36e5) return false;
+  const ps = O.estaciones.filter(e => e.prev).map(e => +new Date(e.prev.t)); if (!ps.length) return false;
+  return Date.now() >= Math.min(...ps) - VENTANA_ANTES_H * 36e5 && Date.now() <= Math.max(...ps) + VENTANA_DESPUES_H * 36e5;
+} catch (e) { return false; } })();
+(() => { const q = new URLSearchParams(location.search);
+  if (window.ONDA_ACTIVA && !q.has("hoy") && !q.has("ej")) location.replace("onda.html"); })();
+</script>
+<style>
+/* (v18d) Botón destacado a "La onda" cuando hay aviso/alerta del SHN con datos del buzón al día. */
+.onda-dest{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:14px 16px;border-radius:16px;text-decoration:none;
+  background:var(--agua);color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.onda-dest .ico{font-size:28px} .onda-dest b{font-size:17px;display:block} .onda-dest .d{font-size:13px;opacity:.95}
+.onda-dest .fl{margin-left:auto;font-size:24px}
+</style>
 </head><body><main id="app"></main>
 <script>
 // "eff" = pico previsto + ajuste por río (lo mismo que usa el programa para las probabilidades).
@@ -235,6 +256,15 @@ const ahoraTxt = medidoAlDia() ? `<div class="ahora">Última altura medida en Sa
   : sfBuzon ? `<div class="ahora">${txtBuzon(sfBuzon)}</div>`
   : `<div class="ahora">Altura actual en San Fernando: <a href="${URL_ALTURAS}">ver en Hidrografía</a></div>`;
 
+// (v18d) Botón grande a "La onda" mientras haya aviso/alerta del SHN con alturas previstas y el buzón al día (< 3 h).
+function ondaDestacada() {
+  // (v18e, Fernando) El botón queda SIEMPRE. Con el buzón al día (< 3 h) muestra las alturas de ahora; si no, una línea fija.
+  const O = window.ONDA, fresco = O && Date.now() - new Date(O.escrito) <= 3 * 36e5;
+  const corto = {"La Plata": "La Plata", "Palermo": "Bs. As.", "San Fernando": "San Fernando"};
+  const ahora = fresco ? O.estaciones.filter(e => corto[e.nombre] && e.ultima).map(e => `${corto[e.nombre]} ${m2(e.ultima.h)}`).join(" · ") : "";
+  return `<a class="onda-dest" href="${enl('onda.html')}"><span class="ico">〰️</span>
+    <span><b>${fresco ? "Seguí la onda en vivo" : "La onda"}</b><span class="d">${ahora || "Cómo viene subiendo el agua: La Plata, Buenos Aires y San Fernando"}</span></span><span class="fl">›</span></a>`;
+}
 document.getElementById("app").innerHTML = cabecera("index.html") + avisosArriba() + `
   <section class="veredicto n-${clase}">
     <div class="icono">${nv.ico}</div>
@@ -242,6 +272,7 @@ document.getElementById("app").innerHTML = cabecera("index.html") + avisosArriba
     <div class="bajada">${bajada}</div>
     ${ahoraTxt}
   </section>
+  ${ondaDestacada()}
   ${cajaAlerta()}
   ${!max ? "" : `<section class="card">
     <h2>¿Hasta dónde llegaría el agua?</h2>
@@ -261,8 +292,6 @@ document.getElementById("app").innerHTML = cabecera("index.html") + avisosArriba
   </section>
   <section class="card"><h2>Día por día</h2>${tiraDias()}${leyenda()}</section>`}
   <section class="botones">
-    <a class="boton" href="${enl('onda.html')}"><span class="ico">〰️</span>
-      <span><b>La onda</b><span class="d">Cómo viene subiendo el agua: La Plata, Buenos Aires y San Fernando</span></span><span class="fl">›</span></a>
     <a class="boton" href="${enl('probabilidades.html')}"><span class="ico">🌊</span>
       <span><b>Probabilidades</b><span class="d">${V.escalera ? "Chance de pasar cada altura, alrededor del pico" : "Chance de pasar 2,40 / 2,50 / 2,90 m cada día"}</span></span><span class="fl">›</span></a>
     <a class="boton" href="${enl('resultados.html')}"><span class="ico">📏</span>
