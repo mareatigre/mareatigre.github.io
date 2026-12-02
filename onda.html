@@ -114,6 +114,18 @@ function viaje() {
       Una pleamar cuenta cuando ya bajó durante 1 h y media.</p></section>`;
 }
 
+// (v18i) Cuánto va lo medido en San Fernando arriba o abajo del modelo, a la hora de la última lectura (interpolado).
+function difModelo() {
+  const sf = O.estaciones.find(e => e.nombre === "San Fernando"), M = O.modelo_sf && O.modelo_sf.puntos;
+  if (!sf || !sf.ultima || !M || M.length < 2) return "";
+  const t = +T(sf.ultima.t), i = M.findIndex(p => +T(p[0]) >= t);
+  if (i < 1) return "";
+  const a = M[i - 1], b = M[i], f = (t - T(a[0])) / (T(b[0]) - T(a[0])), mod = a[1] + f * (b[1] - a[1]), d = sf.ultima.h - mod;
+  const cm = Math.round(Math.abs(d) * 100);
+  return `<p class="chico">San Fernando a las ${hm(sf.ultima.t)}: medido <b>${m2c(sf.ultima.h)}</b>, el modelo daba ${m2c(mod)} →
+    ${cm < 3 ? "igual al modelo" : `<b class="${d > 0 ? "dif-mas" : "dif-menos"}">${cm} cm ${d > 0 ? "más alto" : "más bajo"}</b> que el modelo`}.</p>`;
+}
+
 function grafico() {
   const ests = O.estaciones.filter(e => e.serie.length);
   if (!ests.length) return "";
@@ -121,7 +133,8 @@ function grafico() {
   const prevs = O.estaciones.filter(e => e.prev);
   const t0 = Math.max(Math.min(...ts), +ahora - 24 * 36e5);
   const t1 = Math.max(+ahora, ...ts, ...prevs.map(e => +T(e.prev.t) + 2 * 36e5));
-  const hs = ests.flatMap(e => e.serie.filter(p => +T(p[0]) >= t0).map(p => p[1])).concat(prevs.map(e => e.prev.h));
+  const hs = ests.flatMap(e => e.serie.filter(p => +T(p[0]) >= t0).map(p => p[1])).concat(prevs.map(e => e.prev.h))
+    .concat(O.modelo_sf ? O.modelo_sf.puntos.filter(p => +T(p[0]) >= t0 && +T(p[0]) <= t1).map(p => p[1]) : []);
   const y0 = Math.min(0, Math.floor(Math.min(...hs) * 2) / 2), y1 = Math.max(3, Math.ceil(Math.max(...hs) * 2) / 2 + 0.25);
   const W = 360, H = 230, L = 30, R = 8, A = 10, B = 24;
   const X = t => L + (t - t0) / (t1 - t0) * (W - L - R), Y = h => A + (y1 - h) / (y1 - y0) * (H - A - B);
@@ -140,12 +153,20 @@ function grafico() {
     const pts = e.serie.filter(p => +T(p[0]) >= t0).map(p => `${X(+T(p[0])).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(" ");
     g += `<polyline points="${pts}" fill="none" stroke="${COLOR[e.nombre]}" stroke-width="${e.nombre === "San Fernando" ? 2.6 : 1.8}"${e.nombre === "Pilote Norden" ? ' stroke-dasharray="4 3"' : ""}/>`;
   }
+  // (v18i, idea de Fernando) Curva del Modelo de Altura Total del SHN en San Fernando, punteada, para ver si lo medido
+  // viene arriba o abajo del modelo.
+  const MO = O.modelo_sf && O.modelo_sf.puntos.filter(p => +T(p[0]) >= t0 && +T(p[0]) <= t1);
+  if (MO && MO.length > 1)
+    g += `<polyline points="${MO.map(p => `${X(+T(p[0])).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(" ")}" fill="none"
+      stroke="${COLOR["San Fernando"]}" stroke-width="1.6" stroke-dasharray="2 3" opacity=".9"/>`;
   for (const e of prevs) { const x = X(+T(e.prev.t)), y = Y(e.prev.h);
     g += `<path d="M${x} ${y - 6}L${x + 5} ${y}L${x} ${y + 6}L${x - 5} ${y}Z" fill="${COLOR[e.nombre]}" stroke="var(--card)"/>`; }
   return `<section class="card"><h2>Lo medido y lo previsto</h2>
     <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Alturas medidas en las estaciones del Río de la Plata">${g}</svg>
     <p class="chico">${ests.map(e => `<span style="white-space:nowrap"><span class="sw" style="background:${COLOR[e.nombre]}"></span>${CORTO[e.nombre]}</span>`).join(" ")}</p>
-    <p class="chico mut">Líneas: lo medido. ◆: la altura prevista por la alerta del SHN en cada estación. Según el SHN, los mareógrafos del Río de la Plata
+    ${difModelo()}
+    <p class="chico mut">Líneas: lo medido. ◆: la altura prevista por la alerta del SHN en cada estación.${O.modelo_sf ? ` Punteada azul: el modelo
+      del SHN para San Fernando (versión ${ddmm(O.modelo_sf.inicializado)} ${hm(O.modelo_sf.inicializado)} h).` : ""} Según el SHN, los mareógrafos del Río de la Plata
       están referidos al mismo plano, así que las alturas se pueden comparar entre estaciones.</p></section>`;
 }
 
