@@ -8,6 +8,7 @@
 <script src="datos/estado.js"></script>
 <script src="datos/ejemplos.js"></script>
 <script src="comun.js?v=13i"></script>
+<script src="datos/onda.js"></script>  <!-- (v18) alturas leídas del SHN por el buzón; si no está, la página sigue igual -->
 </head><body><main id="app"></main>
 <script>
 // "eff" = pico previsto + ajuste por río (lo mismo que usa el programa para las probabilidades).
@@ -173,7 +174,7 @@ function cajaAlerta() {
   // Con el agua ya alta, la caja habla de lo MEDIDO (no del pico previsto, que puede haber quedado corto).
   if (!d || V.ocurriendo) return `<section class="alerta-caja n-${V.nivel}"><h2>${nv.ico} ${V.ocurriendo ? "El agua ya está alta" : nv.titulo}</h2>
     ${medidoAlDia() ? `<p>Última altura medida en San Fernando: <b>${m2(V.ultima_real.altura)}</b> (${cuando(V.ultima_real.hora)}${V.ultima_real.fuente === "INA" ? ", dato del INA" : ""}).</p>`
-      : `<p>Altura actual en San Fernando: <a href="${URL_ALTURAS}">ver en Hidrografía</a>.</p>`}
+      : sfBuzon ? `<p>${txtBuzon(sfBuzon)}.</p>` : `<p>Altura actual en San Fernando: <a href="${URL_ALTURAS}">ver en Hidrografía</a>.</p>`}
     <p class="chico">Seguí los avisos del SHN y de Defensa Civil de Tigre. Esto es solo una ayuda para prepararse.</p></section>`;
   // (29/11) Sin los días `cola`: son la bajada del pico del día anterior, no otra pleamar alta.
   const sost = V.dias.filter(x => !x.cola && !tapado(x) && x.eff >= V.umbrales.aviso).length;   // (30/11) sin picos repetidos
@@ -218,8 +219,20 @@ const bajada = !max ? "No hay pronósticos vigentes para las próximas horas"
   : `Lo más alto: ${nomDia(max.fecha).toLowerCase()} cerca de las ${max.hora} h`;
 // (01/12, v13b, Fernando) Con el dato medido viejo (más de 6 h) o sin dato, en vez de un número de ayer: enlace a la tabla
 // del SHN. Con el dato al día, el número de siempre.
+// (v18, 02/12, pedido de Fernando) Si lo medido automático está caído, la altura actual de San Fernando sale del buzón
+// (la página del SHN leída por Claude, datos/onda.js), si tiene menos de 90 min. Si no, "ver en Hidrografía" como antes.
+const sfBuzon = (() => {
+  const O = window.ONDA, e = O && O.estaciones && O.estaciones.find(x => x.nombre === "San Fernando");
+  if (!e || !e.ultima || (Date.now() - new Date(e.ultima.t)) > 90 * 6e4) return null;
+  const s = e.serie || [], t0 = new Date(e.ultima.t) - 36e5, p = s.filter(x => new Date(x[0]) >= t0)[0];
+  const v = p && p[0] !== e.ultima.t ? (e.ultima.h - p[1]) / ((new Date(e.ultima.t) - new Date(p[0])) / 36e5) : null;
+  return {...e.ultima, tend: v === null ? "" : Math.abs(v) < 0.02 ? ", estable" : v > 0 ? ", subiendo" : ", bajando"};
+})();
+const txtBuzon = b => `Altura actual en San Fernando: <b style="white-space:nowrap">${m2(b.h)}</b> (${cuando(b.t)}${b.tend}, de la
+  <a href="${URL_ALTURAS}">página del SHN</a> · <a href="${enl('onda.html')}">ver la onda</a>)`;
 const ahoraTxt = medidoAlDia() ? `<div class="ahora">Última altura medida en San Fernando: <b style="white-space:nowrap">${m2(V.ultima_real.altura)}</b>
   (${cuando(V.ultima_real.hora)}${V.ultima_real.fuente === "INA" ? ", dato del INA" : ""})</div>`
+  : sfBuzon ? `<div class="ahora">${txtBuzon(sfBuzon)}</div>`
   : `<div class="ahora">Altura actual en San Fernando: <a href="${URL_ALTURAS}">ver en Hidrografía</a></div>`;
 
 document.getElementById("app").innerHTML = cabecera("index.html") + avisosArriba() + `
@@ -248,6 +261,8 @@ document.getElementById("app").innerHTML = cabecera("index.html") + avisosArriba
   </section>
   <section class="card"><h2>Día por día</h2>${tiraDias()}${leyenda()}</section>`}
   <section class="botones">
+    <a class="boton" href="${enl('onda.html')}"><span class="ico">〰️</span>
+      <span><b>La onda</b><span class="d">Cómo viene subiendo el agua: La Plata, Buenos Aires y San Fernando</span></span><span class="fl">›</span></a>
     <a class="boton" href="${enl('probabilidades.html')}"><span class="ico">🌊</span>
       <span><b>Probabilidades</b><span class="d">${V.escalera ? "Chance de pasar cada altura, alrededor del pico" : "Chance de pasar 2,40 / 2,50 / 2,90 m cada día"}</span></span><span class="fl">›</span></a>
     <a class="boton" href="${enl('resultados.html')}"><span class="ico">📏</span>
