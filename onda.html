@@ -13,7 +13,7 @@
 .est{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 0;border-bottom:1px solid var(--line)}
 .est:last-child{border-bottom:0}
 .est .n{font-weight:700} .est .a{font-size:20px;font-weight:800;text-align:right;white-space:nowrap}
-.est .s{font-size:12.5px;color:var(--mut)} .est .t{font-size:12.5px;color:var(--ink2);text-align:right;white-space:nowrap}
+.est .s{font-size:12.5px;color:var(--mut)} .est .h{grid-column:1/-1;font-size:13px;color:var(--ink2)} .est .t{font-size:12.5px;color:var(--ink2);text-align:right;white-space:nowrap}
 .sw{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
 .hitos td,.hitos th{font-size:13.5px;padding:7px 4px}
 .hitos td:first-child,.hitos th:first-child{text-align:left}
@@ -63,40 +63,33 @@ function medidoHito(e) {
   return {t: mx[0], h: mx[1], paso: T(ult[0]) - T(mx[0]) >= 36e5};
 }
 
-function ahoraCard() {
-  return `<section class="card"><h2>Ahora</h2>${O.estaciones.map(e => {
-    if (!e.ultima) return `<div class="est"><span class="n">${CORTO[e.nombre]}</span><span class="t">sin datos</span></div>`;
+// (v18c, 02/12, pedido de Fernando) Una sola tarjeta: la altura de ahora y, debajo, previsto / medido / diferencia.
+// Pilote Norden va como referencia (no tiene alerta propia del SHN).
+function tablero() {
+  const em = O.estaciones.map(e => e.emision).filter(Boolean)[0];
+  const filas = O.estaciones.map(e => {
+    const sw = `<span class="sw" style="background:${COLOR[e.nombre]}"></span>${CORTO[e.nombre]}`;
+    if (!e.ultima) return `<div class="est"><span class="n">${sw}</span><span class="t">sin datos</span></div>`;
     const dif = e.astro ? e.ultima.h - e.astro.h : null;
-    return `<div class="est"><span class="n"><span class="sw" style="background:${COLOR[e.nombre]}"></span>${CORTO[e.nombre]}</span>
-      <span class="a">${m2c(e.ultima.h)} m</span>
-      <span class="s">${tendencia(e)}${dif !== null ? ` · ${dif >= 0 ? "+" : "−"}${m2c(Math.abs(dif))} sobre la marea astronómica` : ""}</span>
-      <span class="t">${hm(e.ultima.t)} h</span></div>`;
-  }).join("")}
-  <p class="chico mut" style="margin-top:8px">Leído de la página del SHN ${cuanto(minDesde(O.escrito))} (a las ${hm(O.escrito)} h).
-    “Sobre la marea astronómica”: lo que suma el viento y el río a la marea de las tablas.</p></section>`;
-}
-
-function hitos() {
-  const con = O.estaciones.filter(e => e.prev);
-  if (!con.length) return `<section class="card"><h2>Hitos</h2><p class="chico">El SHN no tiene ningún aviso ni alerta vigente para estas estaciones.</p></section>`;
-  const filas = con.map(e => {
-    const m = medidoHito(e);
-    let med = "—", dif = `<span class="mut">todavía no</span>`;
-    if (m) {
-      med = `${m2c(m.h)} <span class="mut">${hm(m.t)}</span>`;
-      const d = m.h - e.prev.h, cm = Math.round(Math.abs(d) * 100);
-      dif = !m.paso ? `<span class="mut">en curso</span>`
-          : cm < 3 ? "igual" : `<span class="${d > 0 ? "dif-mas" : "dif-menos"}">${d > 0 ? "+" : "−"}${cm} cm</span>`;
-    }
-    return `<tr><td><span class="sw" style="background:${COLOR[e.nombre]}"></span>${CORTO[e.nombre]}</td>
-      <td><b>${m2c(e.prev.h)}</b> <span class="mut">${dh(e.prev.t)}</span></td><td>${med}</td><td>${dif}</td></tr>`;
+    let hito;
+    if (e.prev) {
+      const m = medidoHito(e);
+      let res = "todavía no";
+      if (m) {
+        const d = m.h - e.prev.h, cm = Math.round(Math.abs(d) * 100);
+        res = `medido <b>${m2c(m.h)}</b> ${hm(m.t)} · ` + (!m.paso ? "en curso"
+          : cm < 3 ? "igual" : `<span class="${d > 0 ? "dif-mas" : "dif-menos"}">${d > 0 ? "+" : "−"}${cm} cm</span>`);
+      }
+      hito = `<span class="h">Previsto SHN <b>${m2c(e.prev.h)}</b> ${dh(e.prev.t)} · ${res}</span>`;
+    } else hito = `<span class="h mut">Referencia en el medio del río (sin alerta propia)</span>`;
+    return `<div class="est"><span class="n">${sw}</span><span class="a">${m2c(e.ultima.h)} m</span>
+      <span class="s">${tendencia(e)}${dif !== null ? ` · ${dif >= 0 ? "+" : "−"}${m2c(Math.abs(dif))} sobre la astronómica` : ""}</span>
+      <span class="t">${hm(e.ultima.t)} h</span>${hito}</div>`;
   }).join("");
-  const em = con.map(e => e.emision).filter(Boolean)[0];
-  return `<section class="card"><h2>Hitos de la ${em ? em.replace(/ N° /, " Nº ") : "alerta"}</h2>
-    <p class="chico">Lo que prevé el SHN en cada estación y lo que se va midiendo cerca de esa hora (±3 h). El agua entra por el sur:
-      primero La Plata, después Buenos Aires y al final San Fernando.</p>
-    <table class="hitos"><tr><th>Estación</th><th>Previsto SHN</th><th>Medido</th><th>Dif.</th></tr>${filas}</table>
-    <p class="chico mut">+ = llegó más alto que lo previsto. “En curso”: todavía no pasó una hora desde lo más alto medido, así que puede seguir subiendo.</p></section>`;
+  return `<section class="card"><h2>Ahora${em ? ` · ${em.replace(/ N° /, " Nº ")}` : ""}</h2>${filas}
+    <p class="chico mut" style="margin-top:8px">Leído de la página del SHN ${cuanto(minDesde(O.escrito))} (a las ${hm(O.escrito)} h).
+      “Sobre la astronómica”: lo que suman el viento y el río a la marea de las tablas. “Medido”: lo más alto cerca de la hora
+      prevista (±3 h); + = llegó más alto que lo previsto; “en curso” = todavía puede seguir subiendo.</p></section>`;
 }
 
 function viaje() {
@@ -161,7 +154,7 @@ else {
   const viejo = minDesde(O.escrito) > 90;
   if (viejo) html += `<div class="viejo">⏸️ Lo medido es de ${cuando(O.escrito)}: no se volvió a leer desde entonces.
     Mirá la <a href="${URL_ALTURAS}">página de alturas del SHN</a>.</div>`;
-  html += ahoraCard() + hitos() + grafico() + viaje() + `<section class="card"><details open><summary>Para leerlo bien</summary>
+  html += tablero() + grafico() + viaje() + `<section class="card"><details open><summary>Para leerlo bien</summary>
     <p class="chico"><b>Es una referencia, no una cuenta.</b> Que La Plata llegue 20 cm más alto que lo previsto no quiere decir que
       San Fernando vaya a llegar 20 cm más alto: el viento puede rotar o calmarse, el río suma distinto en cada lugar y el estuario no
       es un caño. Sirve para ver hacia dónde viene la cosa.</p>
