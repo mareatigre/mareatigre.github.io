@@ -55,7 +55,11 @@ function pleamares(e) {
   for (let i = 0; i < s.length; i++) {
     const ti = T(s[i][0]); if (fin - ti < 1.5 * 36e5) break;
     const v = s.filter(p => Math.abs(T(p[0]) - ti) <= 2.5 * 36e5);
-    if (v.every(p => p[1] <= s[i][1]) && s[i][1] - Math.min(...v.map(p => p[1])) >= 0.10 &&
+    // (v18j) Tiene que haber lecturas de al menos 1,5 h antes, y ningún hueco de más de 1 h en la ventana: si no, el
+    // primer punto después de un hueco parece un máximo (pasó el 02/12 con el hueco entre el CSV y el buzón).
+    const conAntes = T(v[0][0]) <= ti - 1.5 * 36e5;
+    const sinHueco = v.every((p, k) => k === 0 || T(p[0]) - T(v[k - 1][0]) <= 36e5);
+    if (conAntes && sinHueco && v.every(p => p[1] <= s[i][1]) && s[i][1] - Math.min(...v.map(p => p[1])) >= 0.10 &&
         !(r.length && ti - T(r[r.length - 1][0]) < 2.5 * 36e5)) r.push(s[i]);
   }
   return r;
@@ -109,8 +113,8 @@ function viaje() {
       <span class="s">${e === lp ? "" : `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, "0")} después de La Plata`}</span>
       <span class="t">${dh(p[0])} h</span></div>`;
   }).join("");
-  return `<section class="card"><h2>Cómo viajó la última pleamar</h2>${filas}
-    <p class="chico mut" style="margin-top:8px">Medido por el SHN. Sirve para ver cuánto tarda en llegar la onda: no es fijo, cambia con el viento y el río.
+  return `<section class="card"><h2>Cuánto tarda la onda</h2>${filas}
+    <p class="chico mut" style="margin-top:8px">La última pleamar medida en cada estación y cuánto tardó en llegar desde La Plata. No es fijo: cambia con el viento y el río.
       Una pleamar cuenta cuando ya bajó durante 1 h y media.</p></section>`;
 }
 
