@@ -250,7 +250,7 @@ const sfBuzon = (() => {
   return {...e.ultima, tend: v === null ? "" : Math.abs(v) < 0.02 ? ", estable" : v > 0 ? ", subiendo" : ", bajando"};
 })();
 const txtBuzon = b => `Altura actual en San Fernando: <b style="white-space:nowrap">${m2(b.h)}</b> (${cuando(b.t)}${b.tend}, de la
-  <a href="${URL_ALTURAS}">página del SHN</a> · <a href="${enl('onda.html')}">ver la onda</a>)`;
+  <a href="${URL_ALTURAS}">página del SHN</a>)`;
 const ahoraTxt = medidoAlDia() ? `<div class="ahora">Última altura medida en San Fernando: <b style="white-space:nowrap">${m2(V.ultima_real.altura)}</b>
   (${cuando(V.ultima_real.hora)}${V.ultima_real.fuente === "INA" ? ", dato del INA" : ""})</div>`
   : sfBuzon ? `<div class="ahora">${txtBuzon(sfBuzon)}</div>`

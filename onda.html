@@ -15,7 +15,7 @@
 .est .n{font-weight:700} .est .a{font-size:20px;font-weight:800;text-align:right;white-space:nowrap}
 .est .s{font-size:12.5px;color:var(--mut)} .est .h{grid-column:1/-1;font-size:13px;color:var(--ink2)} .est .t{font-size:12.5px;color:var(--ink2);text-align:right;white-space:nowrap}
 .sw{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
-.hitos td,.hitos th{font-size:13.5px;padding:7px 4px}
+.hitos td,.hitos th{font-size:13.5px;padding:6px 3px;line-height:1.3} .hitos .ah{font-size:13px;white-space:nowrap} .hitos .ah b{font-size:16px;color:var(--ink)}
 .hitos td:first-child,.hitos th:first-child{text-align:left}
 .dif-mas{color:var(--pos);font-weight:700} .dif-menos{color:var(--agua);font-weight:700}
 svg text{font-family:inherit}
@@ -63,33 +63,30 @@ function medidoHito(e) {
   return {t: mx[0], h: mx[1], paso: T(ult[0]) - T(mx[0]) >= 36e5};
 }
 
-// (v18c, 02/12, pedido de Fernando) Una sola tarjeta: la altura de ahora y, debajo, previsto / medido / diferencia.
-// Pilote Norden va como referencia (no tiene alerta propia del SHN).
+// (v18f, 02/12, pedido de Fernando) La tabla de hitos es lo principal; la altura de AHORA va en negrita debajo del nombre
+// de cada estación, para comparar contra lo previsto. Compacta, para que el gráfico entre en la pantalla del celu.
+// Pilote Norden: referencia (no tiene alerta propia del SHN).
+const flecha = e => { const t = tendencia(e); return t.startsWith("▲") ? "▲" : t.startsWith("▼") ? "▼" : t ? "=" : ""; };
 function tablero() {
   const em = O.estaciones.map(e => e.emision).filter(Boolean)[0];
   const filas = O.estaciones.map(e => {
-    const sw = `<span class="sw" style="background:${COLOR[e.nombre]}"></span>${CORTO[e.nombre]}`;
-    if (!e.ultima) return `<div class="est"><span class="n">${sw}</span><span class="t">sin datos</span></div>`;
-    const dif = e.astro ? e.ultima.h - e.astro.h : null;
-    let hito;
-    if (e.prev) {
-      const m = medidoHito(e);
-      let res = "todavía no";
-      if (m) {
-        const d = m.h - e.prev.h, cm = Math.round(Math.abs(d) * 100);
-        res = `medido <b>${m2c(m.h)}</b> ${hm(m.t)} · ` + (!m.paso ? "en curso"
-          : cm < 3 ? "igual" : `<span class="${d > 0 ? "dif-mas" : "dif-menos"}">${d > 0 ? "+" : "−"}${cm} cm</span>`);
-      }
-      hito = `<span class="h">Previsto SHN <b>${m2c(e.prev.h)}</b> ${dh(e.prev.t)} · ${res}</span>`;
-    } else hito = `<span class="h mut">Referencia en el medio del río (sin alerta propia)</span>`;
-    return `<div class="est"><span class="n">${sw}</span><span class="a">${m2c(e.ultima.h)} m</span>
-      <span class="s">${tendencia(e)}${dif !== null ? ` · ${dif >= 0 ? "+" : "−"}${m2c(Math.abs(dif))} sobre la astronómica` : ""}</span>
-      <span class="t">${hm(e.ultima.t)} h</span>${hito}</div>`;
+    const ahora = e.ultima ? `<br><span class="ah">ahora <b>${m2c(e.ultima.h)}</b> ${flecha(e)} <span class="mut">${hm(e.ultima.t)}</span></span>` : "";
+    const nom = `<span class="sw" style="background:${COLOR[e.nombre]}"></span>${CORTO[e.nombre]}${ahora}`;
+    if (!e.prev) return `<tr><td>${nom}</td><td colspan="3" class="mut chico">referencia, sin alerta propia</td></tr>`;
+    const m = medidoHito(e);
+    let med = "—", dif = `<span class="mut">todavía no</span>`;
+    if (m) {
+      med = `${m2c(m.h)}<br><span class="mut">${hm(m.t)}</span>`;
+      const d = m.h - e.prev.h, cm = Math.round(Math.abs(d) * 100);
+      dif = !m.paso ? `<span class="mut">en curso</span>` : cm < 3 ? "igual"
+          : `<span class="${d > 0 ? "dif-mas" : "dif-menos"}">${d > 0 ? "+" : "−"}${cm} cm</span>`;
+    }
+    return `<tr><td>${nom}</td><td><b>${m2c(e.prev.h)}</b><br><span class="mut">${dh(e.prev.t)}</span></td><td>${med}</td><td>${dif}</td></tr>`;
   }).join("");
-  return `<section class="card"><h2>Ahora${em ? ` · ${em.replace(/ N° /, " Nº ")}` : ""}</h2>${filas}
-    <p class="chico mut" style="margin-top:8px">Leído de la página del SHN ${cuanto(minDesde(O.escrito))} (a las ${hm(O.escrito)} h).
-      “Sobre la astronómica”: lo que suman el viento y el río a la marea de las tablas. “Medido”: lo más alto cerca de la hora
-      prevista (±3 h); + = llegó más alto que lo previsto; “en curso” = todavía puede seguir subiendo.</p></section>`;
+  return `<section class="card"><h2>${em ? em.replace(/ N° /, " Nº ") : "Estaciones"}</h2>
+    <table class="hitos"><tr><th>Estación</th><th>Previsto SHN</th><th>Medido</th><th>Dif.</th></tr>${filas}</table>
+    <p class="chico mut" style="margin-top:6px">Leído del SHN ${cuanto(minDesde(O.escrito))}. Medido: lo más alto cerca de la hora prevista (±3 h);
+      + = más alto que lo previsto; “en curso” = puede seguir subiendo.</p></section>`;
 }
 
 function viaje() {
@@ -148,10 +145,8 @@ function grafico() {
 
 // (v18d) Durante una sudestada oficial la portada abre esta página (ver index.html). Aviso arriba y enlace a la portada normal.
 let html = cabecera("onda.html") + `<h1>La onda</h1>
-  ${O && O.estaciones.some(e => e.prev) ? `<p class="chico mut">Mientras dure la alerta, la portada del Vigía abre esta página.
-    <a href="index.html">Ir a la portada (Hoy)</a></p>` : ""}
-  <p class="chico">Con sudestada, el agua alta entra por el sur del río: llega primero a La Plata, después a Buenos Aires y al final a San Fernando.
-    Mirar cómo le va a las de abajo da una pista de cómo viene San Fernando, con una o dos horas de ventaja.</p>`;
+  <p class="chico">Con sudestada el agua entra por el sur: La Plata → Buenos Aires → San Fernando. Lo de abajo anticipa lo de San Fernando.
+    ${O && O.estaciones.some(e => e.prev) ? `<span class="mut">Durante la alerta la portada abre esta página: <a href="index.html">ir a la portada</a>.</span>` : ""}</p>`;
 if (!O) html += `<section class="card"><p>Todavía no hay datos de las estaciones.</p></section>`;
 else {
   const viejo = minDesde(O.escrito) > 90;
