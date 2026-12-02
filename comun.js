@@ -172,14 +172,21 @@ const versionModelo = () => V.modelo && V.modelo.inicializado ? `${ddmm(V.modelo
 const ORGANISMO = n => /SHN$/.test(n) ? "Hidrografía" : /INA$/.test(n) ? "INA" : n;
 // (01/12, v13a) Qué es cada fuente, dicho en corto. Sirve para no decir "Hidrografía no responde" cuando lo que falla es
 // UNA de sus cuatro fuentes (el 01/12 cayeron solo las alturas medidas y el pronóstico, los avisos y el modelo andaban).
-const QUE_ES = {"Pronóstico SHN": "el pronóstico", "Avisos SHN": "los avisos", "Alturas SHN": "las alturas medidas",
+// (02/12, v13m) "el pronóstico" se leía como "no sabemos qué va a pasar"; lo que falta es el boletín de 12 h.
+const QUE_ES = {"Pronóstico SHN": "el boletín de pleamares", "Avisos SHN": "los avisos", "Alturas SHN": "las alturas medidas",
                 "Modelo SHN": "el modelo", "Ríos INA": "los ríos"};
+// (v13m) Nombre corto para la línea gris cuando falta UNA sola fuente ("Último boletín de Hidrografía: ayer 11:00 h").
+const LINEA_GRIS = {"Pronóstico SHN": "Último boletín", "Avisos SHN": "Últimos avisos", "Modelo SHN": "Última versión del modelo"};
 const listaY = xs => xs.length < 2 ? (xs[0] || "") : xs.slice(0, -1).join(", ") + " y " + xs[xs.length - 1];
 // (01/12, v13h) Una fuente está "cubierta" si lo que falta ya se dice en otro lado de la página: las alturas ("Altura
 // actual: ver en Hidrografía") y los avisos SOLO si hay uno en memoria (la caja de alerta dice de cuándo es y pide
 // confirmarlo). Sin aviso en memoria NO está cubierta: la página no sabe si hay alerta (01/12 09:00).
 // (v13i) Y el pronóstico, si hay un boletín cargado a mano (servidor v16, `pron_memoria`).
-const cubierta = n => n === "Alturas SHN" || (n === "Avisos SHN" && !!V.avisos_memoria) || (n === "Pronóstico SHN" && !!V.pron_memoria);
+// (02/12, v13m, Fernando) Y también el pronóstico si hay un aviso/alerta en memoria Y el modelo se leyó: el pico lo da el
+// aviso oficial y el resto de los días el modelo. Sin esto, el 02/12 a las 14:00, en plena Alerta Nº 1, la página decía
+// "Sin el pronóstico de Hidrografía desde hace 27 horas". Si el aviso vence o se cae el modelo, el cartel vuelve solo.
+const cubierta = n => n === "Alturas SHN" || (n === "Avisos SHN" && !!V.avisos_memoria) ||
+  (n === "Pronóstico SHN" && (!!V.pron_memoria || (!!V.avisos_memoria && !!(V.fuentes || {})["Modelo SHN"])));
 function atrasos() {
   // (v13h) La hora, el cartel y el texto salen SOLO de las fuentes caídas que no están cubiertas. Antes la hora era la
   // más vieja de todas: con el pronóstico caído hacía 1 h, el cartel decía "desde hace 17 horas" (las de las alturas) y
@@ -198,6 +205,7 @@ function atrasos() {
     // todo = no se pudo leer NINGUNA fuente de ese organismo; si no, `que` dice cuáles faltan y `resto` cuáles andan
     todo: !g.bien.length && g.mal.length === Object.keys(V.fuentes).filter(n => ORGANISMO(n) === g.org).length,
     que: listaY(g.mal.map(n => QUE_ES[n] || n)), resto: listaY(g.bien.map(n => QUE_ES[n] || n)),
+    linea: g.mal.length === 1 ? LINEA_GRIS[g.mal[0]] : null,
     soloAlturas: false, cubierto: false,
     // (v13h) Avisos caídos SIN ninguno en memoria: cartel enseguida, sin esperar las 6 h. Es la fuente que puede cambiar
     // el nivel (alerta) y la página no sabe si hay una.
@@ -231,7 +239,7 @@ function avisosArriba() {
         ? `<div class="viejo">⏸️ ${SITIO[a.org] || a.org} no responde desde hace ${Math.floor(a.horas)} horas.
             Si hay riesgo de marea alta, consultá directamente su página.</div>`
         : `<div class="viejo">⏸️ Sin ${a.que} de ${a.soloAlturas ? SITIO_ALTURAS : (SITIO[a.org] || a.org)} desde hace
-            ${Math.floor(a.horas)} horas.${a.resto ? ` ${a.resto[0].toUpperCase() + a.resto.slice(1)} se ${a.resto.includes(" y ") ? "siguen" : "sigue"} leyendo bien.` : ""}</div>`;
+            ${Math.floor(a.horas)} horas.${a.resto ? ` ${a.resto[0].toUpperCase() + a.resto.slice(1)} se ${/ y |^l[ao]s /.test(a.resto) ? "siguen" : "sigue"} leyendo bien.` : ""}</div>`;
   return h;
 }
 
@@ -271,7 +279,7 @@ function cabecera(activa) {
   // (v13b) Sin la línea de las alturas cuando son lo único que falta: va en la portada ("ver en Hidrografía").
   const notaFuentes = atrasos().filter(a => !a.cubierto).map(a => `<p class="actualizado chico mut" style="margin-top:-8px">` +
     (a.todo ? (a.t ? `Últimos datos de ${a.org}: ${cuando(a.t)}` : `${a.org} no respondió en la última consulta`)
-            : (a.t ? `Últimas ${a.soloAlturas ? "alturas medidas" : "lecturas"} de ${a.org}: ${cuando(a.t)}`
+            : (a.t ? `${a.linea || `Últimas ${a.soloAlturas ? "alturas medidas" : "lecturas"}`} de ${a.org}: ${cuando(a.t)}`
                    : `Sin ${a.que} de ${a.org} en la última consulta`)) + `</p>`).join("");
   return `<header class="top"><a class="marca" href="${enl('index.html')}">🌊 Vigía de Marea · Tigre</a>
     <nav>${L.filter(l => l[0] !== activa).map(l => `<a href="${enl(l[0])}">${l[1]}</a>`).join("")}</nav></header>
