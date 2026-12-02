@@ -4,6 +4,12 @@
 <title>La onda · Vigía de Marea Tigre</title>
 <!-- ?v=13i: versión de estilo.css y comun.js (misma regla que las otras 4 páginas: cambiarla cuando cambien). -->
 <link rel="stylesheet" href="estilo.css?v=13i">
+<!-- (v18h, 02/12) App instalable: manifiesto, íconos y un service worker MÍNIMO (sin caché, ver sw.js). -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#123047">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 <script src="datos/estado.js"></script>
 <script src="datos/onda.js"></script>
 <script src="comun.js?v=13i"></script>
