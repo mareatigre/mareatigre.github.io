@@ -40,6 +40,12 @@ window.ONDA_ACTIVA = (() => { try {
   background:color-mix(in srgb,#f08a24 12%,var(--card));color:var(--ink);font:inherit;width:100%;text-align:left;cursor:pointer}
 .inst .ico{font-size:26px} .inst b{display:block;font-size:16px} .inst .d{font-size:13px;color:var(--ink2)}
 .inst .x{margin-left:auto;font-size:18px;color:var(--mut);padding:4px 8px}
+/* (v19) Tarjeta "Cómo terminó la alerta": previsto contra medido, 24 h desde el cese. */
+.fin-alerta .fa-fila{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 10px}
+.fin-alerta .fa-fila>div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.fin-alerta .fa-t{font-size:12.5px;color:var(--mut)} .fin-alerta .fa-h{font-size:24px;font-weight:800;white-space:nowrap}
+.fin-alerta .fa-c{font-size:13px;color:var(--ink2)}
+.fin-alerta .fa-nota{font-size:14px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--agua) 12%,var(--card))}
 .inst-ayuda{font-size:13.5px;margin:-6px 0 14px;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
 </style>
 </head><body><main id="app"></main>
@@ -268,6 +274,23 @@ const ahoraTxt = medidoAlDia() ? `<div class="ahora">Última altura medida en Sa
   : sfBuzon ? `<div class="ahora">${txtBuzon(sfBuzon)}</div>`
   : `<div class="ahora">Altura actual en San Fernando: <a href="${URL_ALTURAS}">ver en Hidrografía</a></div>`;
 
+// (v19b, 03/12, Fernando: solo las alturas y la nota) Tarjeta "Cómo terminó la alerta": lo que previó el SHN para San Fernando (altura y
+// hora del pico) contra lo que se midió. Se ve 24 h desde el cese de la alerta. Los datos y las horas de desde/hasta los
+// arma buzon.py v3 (datos/onda.js → ultima_alerta). Sin ese dato, o fuera de esas 24 h, no se muestra nada.
+function finAlerta() {
+  const A = window.ONDA && window.ONDA.ultima_alerta;
+  if (!A || A.h_med == null) return "";
+  const ya = Date.now();
+  if (ya < +new Date(A.desde) || ya > +new Date(A.hasta)) return "";
+  const cuandoFue = s => `${nomDia(s.slice(0, 10)).toLowerCase()} ${ddmm(s)} · ${hhmm(s)} h`;
+  return `<section class="card fin-alerta"><h2>Cómo terminó la ${(A.emision || "alerta").replace(/ N° /, " Nº ")}</h2>
+    <div class="fa-fila">
+      <div><div class="fa-t">Previsto por el SHN</div><div class="fa-h">${m2(A.h_prev)}</div><div class="fa-c">${cuandoFue(A.t_prev)}</div></div>
+      <div><div class="fa-t">Llegó a (San Fernando)</div><div class="fa-h">${m2(A.h_med)}</div><div class="fa-c">${cuandoFue(A.t_med)}</div></div>
+    </div>
+    <p class="fa-nota">📝 Anotá esta medida real: te puede servir de referencia para la próxima alerta.</p></section>`;
+}
+
 // (v18d) Botón grande a "La onda" mientras haya aviso/alerta del SHN con alturas previstas y el buzón al día (< 3 h).
 function ondaDestacada() {
   // (v18e, Fernando) El botón queda SIEMPRE. Con el buzón al día (< 3 h) muestra las alturas de ahora; si no, una línea fija.
@@ -284,6 +307,7 @@ document.getElementById("app").innerHTML = cabecera("index.html") + avisosArriba
     <div class="bajada">${bajada}</div>
     ${ahoraTxt}
   </section>
+  ${finAlerta()}
   ${ondaDestacada()}
   <div id="instalar"></div>
   ${cajaAlerta()}
