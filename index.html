@@ -274,7 +274,7 @@ const ahoraTxt = medidoAlDia() ? `<div class="ahora">Última altura medida en Sa
   : sfBuzon ? `<div class="ahora">${txtBuzon(sfBuzon)}</div>`
   : `<div class="ahora">Altura actual en San Fernando: <a href="${URL_ALTURAS}">ver en Hidrografía</a></div>`;
 
-// (v19b, 03/12, Fernando: solo las alturas y la nota) Tarjeta "Cómo terminó la alerta": lo que previó el SHN para San Fernando (altura y
+// (v19b, 03/12, Fernando: solo las alturas y la nota; v19d: también en onda.html, copia igual) Tarjeta "Cómo terminó la alerta": lo que previó el SHN para San Fernando (altura y
 // hora del pico) contra lo que se midió. Se ve 24 h desde el cese de la alerta. Los datos y las horas de desde/hasta los
 // arma buzon.py v3 (datos/onda.js → ultima_alerta). Sin ese dato, o fuera de esas 24 h, no se muestra nada.
 function finAlerta() {
@@ -294,11 +294,13 @@ function finAlerta() {
 // (v18d) Botón grande a "La onda" mientras haya aviso/alerta del SHN con alturas previstas y el buzón al día (< 3 h).
 function ondaDestacada() {
   // (v18e, Fernando) El botón queda SIEMPRE. Con el buzón al día (< 3 h) muestra las alturas de ahora; si no, una línea fija.
-  const O = window.ONDA, fresco = O && Date.now() - new Date(O.escrito) <= 3 * 36e5;
+  // (v19d/e, Fernando) "En vivo" solo con una alerta vigente (alguna estación con altura prevista): después del cese el buzón
+  // deja de leerse y las alturas del botón eran viejas. Fuera de las alertas, el texto fijo.
+  const O = window.ONDA, fresco = O && Date.now() - new Date(O.escrito) <= 3 * 36e5 && O.estaciones.some(e => e.prev);
   const corto = {"La Plata": "La Plata", "Palermo": "Bs. As.", "San Fernando": "San Fernando"};
   const ahora = fresco ? O.estaciones.filter(e => corto[e.nombre] && e.ultima).map(e => `${corto[e.nombre]} ${m2(e.ultima.h)}`).join(" · ") : "";
   return `<a class="onda-dest" href="${enl('onda.html')}"><span class="ico">〰️</span>
-    <span><b>${fresco ? "Seguí la onda en vivo" : "La onda"}</b><span class="d">${ahora || "Cómo viene subiendo el agua: La Plata, Buenos Aires y San Fernando"}</span></span><span class="fl">›</span></a>`;
+    <span><b>${fresco ? "Seguí la onda en vivo" : "La onda"}</b><span class="d">${ahora || (O && O.ultima_alerta && finAlerta() ? "Cómo fue la onda de esta alerta: La Plata, Buenos Aires y San Fernando" : "Cómo sube el agua en una sudestada: La Plata, Buenos Aires y San Fernando")}</span></span><span class="fl">›</span></a>`;
 }
 document.getElementById("app").innerHTML = cabecera("index.html") + avisosArriba() + `
   <section class="veredicto n-${clase}">

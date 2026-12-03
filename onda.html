@@ -25,6 +25,13 @@
 .hitos td:first-child,.hitos th:first-child{text-align:left}
 .dif-mas{color:var(--pos);font-weight:700} .dif-menos{color:var(--agua);font-weight:700}
 svg text{font-family:inherit}
+/* (v19d/e) Tarjeta "Cómo terminó la alerta" (la misma de la portada) y leyenda del gráfico. */
+.fin-alerta .fa-fila{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 10px}
+.fin-alerta .fa-fila>div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.fin-alerta .fa-t{font-size:12.5px;color:var(--mut)} .fin-alerta .fa-h{font-size:24px;font-weight:800;white-space:nowrap}
+.fin-alerta .fa-c{font-size:13px;color:var(--ink2)}
+.fin-alerta .fa-nota{font-size:14px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--agua) 12%,var(--card))}
+.ley{list-style:none;padding:0;margin:6px 0 0;font-size:13px;display:grid;gap:3px} .ley svg{vertical-align:middle;margin-right:6px}
 </style>
 </head><body><main id="app"></main>
 <script>
@@ -78,6 +85,10 @@ function medidoHito(e) {
 // Pilote Norden: referencia (no tiene alerta propia del SHN).
 const flecha = e => { const t = tendencia(e); return t.startsWith("▲") ? "▲" : t.startsWith("▼") ? "▼" : t ? "=" : ""; };
 function tablero() {
+  // (v19d) Sin alerta vigente (antes o después del cese): solo la última lectura de cada estación, sin columnas de alerta.
+  if (!O.estaciones.some(e => e.prev)) return `<section class="card"><h2>Última lectura en cada estación</h2>
+    ${O.estaciones.filter(e => e.ultima).map(e => `<div class="est"><span class="n"><span class="sw" style="background:${COLOR[e.nombre]}"></span>${CORTO[e.nombre]}</span>
+      <span class="a">${m2c(e.ultima.h)} m ${flecha(e)}</span><span class="s"></span><span class="t">${dh(e.ultima.t)} h</span></div>`).join("")}</section>`;
   const em = O.estaciones.map(e => e.emision).filter(Boolean)[0];
   const filas = O.estaciones.map(e => {
     const ahora = e.ultima ? `<br><span class="ah">ahora <b>${m2c(e.ultima.h)}</b> ${flecha(e)} <span class="mut">${hm(e.ultima.t)}</span></span>` : "";
@@ -130,6 +141,16 @@ function difModelo() {
     ${cm < 3 ? "igual al modelo" : `<b class="${d > 0 ? "dif-mas" : "dif-menos"}">${cm} cm ${d > 0 ? "más alto" : "más bajo"}</b> que el modelo`}.</p>`;
 }
 
+// (v19d, Fernando) Leyenda con una muestra de cada trazo: la punteada del modelo no se explicaba (o solo en un texto suelto).
+function leyendaGrafico(ests, prevs) {
+  const muestra = (color, dash, ancho) => `<svg width="30" height="8"><line x1="1" x2="29" y1="4" y2="4" stroke="${color}" stroke-width="${ancho}"${dash ? ` stroke-dasharray="${dash}"` : ""}/></svg>`;
+  const L = ests.map(e => `<li>${muestra(COLOR[e.nombre], e.nombre === "Pilote Norden" ? "7 3" : "", e.nombre === "San Fernando" ? 2.6 : 1.8)}${CORTO[e.nombre]}: medido</li>`);
+  if (O.modelo_sf) L.push(`<li>${muestra(COLOR["San Fernando"], "2 3", 1.6)}Modelo del SHN para San Fernando (versión ${ddmm(O.modelo_sf.inicializado)} ${hm(O.modelo_sf.inicializado)} h)</li>`);
+  L.push(`<li>${muestra("var(--pos)", "3 3", 1.2)}2,40 y 2,90 m en San Fernando (referencias del Vigía)</li>`);
+  if (prevs.length) L.push(`<li><span style="display:inline-block;width:30px;margin-right:6px;text-align:center">◆</span>Altura prevista por la alerta del SHN</li>`);
+  return `<ul class="ley">${L.join("")}</ul>`;
+}
+
 function grafico() {
   const ests = O.estaciones.filter(e => e.serie.length);
   if (!ests.length) return "";
@@ -155,7 +176,7 @@ function grafico() {
   g += `<line x1="${X(+ahora)}" x2="${X(+ahora)}" y1="${A}" y2="${H - B}" stroke="var(--ink2)" stroke-dasharray="2 2"/><text x="${X(+ahora) + 3}" y="${A + 9}" font-size="9.5" fill="var(--ink2)">ahora</text>`;
   for (const e of ests) {
     const pts = e.serie.filter(p => +T(p[0]) >= t0).map(p => `${X(+T(p[0])).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(" ");
-    g += `<polyline points="${pts}" fill="none" stroke="${COLOR[e.nombre]}" stroke-width="${e.nombre === "San Fernando" ? 2.6 : 1.8}"${e.nombre === "Pilote Norden" ? ' stroke-dasharray="4 3"' : ""}/>`;
+    g += `<polyline points="${pts}" fill="none" stroke="${COLOR[e.nombre]}" stroke-width="${e.nombre === "San Fernando" ? 2.6 : 1.8}"${e.nombre === "Pilote Norden" ? ' stroke-dasharray="7 3"' : ""}/>`;
   }
   // (v18i, idea de Fernando) Curva del Modelo de Altura Total del SHN en San Fernando, punteada, para ver si lo medido
   // viene arriba o abajo del modelo.
@@ -167,11 +188,27 @@ function grafico() {
     g += `<path d="M${x} ${y - 6}L${x + 5} ${y}L${x} ${y + 6}L${x - 5} ${y}Z" fill="${COLOR[e.nombre]}" stroke="var(--card)"/>`; }
   return `<section class="card"><h2>Lo medido y lo previsto</h2>
     <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Alturas medidas en las estaciones del Río de la Plata">${g}</svg>
-    <p class="chico">${ests.map(e => `<span style="white-space:nowrap"><span class="sw" style="background:${COLOR[e.nombre]}"></span>${CORTO[e.nombre]}</span>`).join(" ")}</p>
+    ${leyendaGrafico(ests, prevs)}
     ${difModelo()}
-    <p class="chico mut">Líneas: lo medido. ◆: la altura prevista por la alerta del SHN en cada estación.${O.modelo_sf ? ` Punteada azul: el modelo
-      del SHN para San Fernando (versión ${ddmm(O.modelo_sf.inicializado)} ${hm(O.modelo_sf.inicializado)} h).` : ""} Según el SHN, los mareógrafos del Río de la Plata
-      están referidos al mismo plano, así que las alturas se pueden comparar entre estaciones.</p></section>`;
+    <p class="chico mut">Según el SHN, los mareógrafos del Río de la Plata están referidos al mismo plano, así que las alturas se
+      pueden comparar entre estaciones.</p></section>`;
+}
+
+// (v19b, 03/12, Fernando: solo las alturas y la nota) Tarjeta "Cómo terminó la alerta": lo que previó el SHN para San Fernando (altura y
+// hora del pico) contra lo que se midió. Se ve 24 h desde el cese de la alerta. Los datos y las horas de desde/hasta los
+// arma buzon.py v3 (datos/onda.js → ultima_alerta). Sin ese dato, o fuera de esas 24 h, no se muestra nada.
+function finAlerta() {
+  const A = window.ONDA && window.ONDA.ultima_alerta;
+  if (!A || A.h_med == null) return "";
+  const ya = Date.now();
+  if (ya < +new Date(A.desde) || ya > +new Date(A.hasta)) return "";
+  const cuandoFue = s => `${nomDia(s.slice(0, 10)).toLowerCase()} ${ddmm(s)} · ${hhmm(s)} h`;
+  return `<section class="card fin-alerta"><h2>Cómo terminó la ${(A.emision || "alerta").replace(/ N° /, " Nº ")}</h2>
+    <div class="fa-fila">
+      <div><div class="fa-t">Previsto por el SHN</div><div class="fa-h">${m2(A.h_prev)}</div><div class="fa-c">${cuandoFue(A.t_prev)}</div></div>
+      <div><div class="fa-t">Llegó a (San Fernando)</div><div class="fa-h">${m2(A.h_med)}</div><div class="fa-c">${cuandoFue(A.t_med)}</div></div>
+    </div>
+    <p class="fa-nota">📝 Anotá esta medida real: te puede servir de referencia para la próxima alerta.</p></section>`;
 }
 
 // (v18d) Durante una sudestada oficial la portada abre esta página (ver index.html). Aviso arriba y enlace a la portada normal.
@@ -180,10 +217,19 @@ let html = cabecera("onda.html") + `<h1>La onda</h1>
     ${O && O.estaciones.some(e => e.prev) ? `<span class="mut">Durante la alerta la portada abre esta página: <a href="index.html">ir a la portada</a>.</span>` : ""}</p>`;
 if (!O) html += `<section class="card"><p>Todavía no hay datos de las estaciones.</p></section>`;
 else {
-  const viejo = minDesde(O.escrito) > 90;
-  if (viejo) html += `<div class="viejo">⏸️ Lo medido es de ${cuando(O.escrito)}: no se volvió a leer desde entonces.
+  // (v19d, Fernando) El cartel amarillo "no se volvió a leer" solo mientras hay una alerta vigente: fuera de las alertas las
+  // estaciones no se leen (se leen a mano, durante el evento), así que no es una falla. Después del cese, la tarjeta de cómo terminó.
+  const enAlerta = O.estaciones.some(e => e.prev), fin = finAlerta();
+  if (enAlerta && minDesde(O.escrito) > 90) html += `<div class="viejo">⏸️ Lo medido es de ${cuando(O.escrito)}: no se volvió a leer desde entonces.
     Mirá la <a href="${URL_ALTURAS}">página de alturas del SHN</a>.</div>`;
-  html += tablero() + grafico() + viaje() + `<section class="card"><details open><summary>Para leerlo bien</summary>
+  if (fin) html += fin + `<p class="chico mut">La alerta terminó. Abajo, cómo fue el evento en cada estación (lecturas hasta ${cuando(O.escrito)}).</p>`;
+  // (v19e, Fernando) Sin alerta y pasadas las 24 h de la tarjeta, las lecturas viejas no se muestran (días después no tienen
+  // sentido): solo qué es esta página y el enlace a las alturas de ahora.
+  if (!enAlerta && !fin) html += `<section class="card"><h2>Ahora no hay alerta del SHN</h2>
+    <p>Durante una sudestada con alerta, esta página muestra cómo sube el agua de La Plata a San Fernando, comparada con lo que
+      prevé el SHN. Fuera de las alertas las estaciones no se leen.</p>
+    <p class="chico">Alturas de ahora: <a href="${URL_ALTURAS}">página de alturas del SHN</a>.</p></section>`;
+  else html += tablero() + grafico() + viaje() + `<section class="card"><details open><summary>Para leerlo bien</summary>
     <p class="chico"><b>Es una referencia, no una cuenta.</b> Que La Plata llegue 20 cm más alto que lo previsto no quiere decir que
       San Fernando vaya a llegar 20 cm más alto: el viento puede rotar o calmarse, el río suma distinto en cada lugar y el estuario no
       es un caño. Sirve para ver hacia dónde viene la cosa.</p>
