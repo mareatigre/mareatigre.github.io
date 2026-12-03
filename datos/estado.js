@@ -2,7 +2,7 @@
 window.VIGIA = {
  "ejemplo": false,
  "version": 1,
- "actualizado": "2026-12-03T10:00",
+ "actualizado": "2026-12-03T11:00",
  "referencia": "San Fernando",
  "nivel": "normal",
  "ocurriendo": false,
@@ -12,21 +12,18 @@ window.VIGIA = {
   "alerta": 2.9
  },
  "ultima_real": {
-  "hora": "2026-12-03T09:29",
-  "altura": 1.74,
+  "hora": "2026-12-03T10:29",
+  "altura": 1.62,
   "fresco": true,
   "fuente": "INA"
  },
  "medido_hoy": {
   "hora": "2026-12-03T00:30",
   "altura": 3.05,
-  "lecturas": 106
+  "lecturas": 118
  },
  "senal_ina": "fuerte",
- "avisos_memoria": {
-  "leido": "2026-12-01T10:22",
-  "manual": true
- },
+ "avisos_memoria": null,
  "pron_memoria": {
   "leido": "2026-12-03T07:50",
   "manual": true
@@ -41,13 +38,13 @@ window.VIGIA = {
  "ultima_lectura": {
   "Pronóstico SHN": "2026-12-01T11:00",
   "Avisos SHN": "2026-12-01T10:00",
-  "Alturas SHN": "2026-12-03T10:00",
-  "Modelo SHN": "2026-12-03T10:00",
-  "Ríos INA": "2026-12-03T10:00"
+  "Alturas SHN": "2026-12-03T11:00",
+  "Modelo SHN": "2026-12-03T11:00",
+  "Ríos INA": "2026-12-03T11:00"
  },
  "modelo": {
   "inicializado": "2026-12-03T03:00",
-  "horas": 7.0,
+  "horas": 8.0,
   "usado": true,
   "atrasado": false,
   "vigente": true
@@ -65,12 +62,12 @@ window.VIGIA = {
  "dias": [
   {
    "fecha": "2026-12-03",
-   "hora": "09:00",
-   "pico": 1.83,
-   "eff": 1.83,
+   "hora": "10:00",
+   "pico": 1.67,
+   "eff": 1.67,
    "fuente": "modelo",
    "plazo_h": 0.0,
-   "margen": 0.2,
+   "margen": 0.21,
    "etiqueta": null,
    "evento": "-",
    "compuesto": false,
@@ -82,13 +79,13 @@ window.VIGIA = {
     "2.90": 0
    },
    "rango": [
-    1.57,
-    2.09
+    1.4,
+    1.94
    ],
    "ina": {
-    "pico": 3.23,
-    "hora": "2026-12-03T03:00",
-    "alto": 3.6,
+    "pico": 3.01,
+    "hora": "2026-12-03T04:00",
+    "alto": 3.39,
     "borde": false
    },
    "fuera_exp": false
@@ -99,7 +96,7 @@ window.VIGIA = {
    "pico": 1.64,
    "eff": 1.64,
    "fuente": "modelo",
-   "plazo_h": 17.0,
+   "plazo_h": 16.0,
    "margen": 0.36,
    "etiqueta": null,
    "evento": "-",
@@ -129,7 +126,7 @@ window.VIGIA = {
    "pico": 1.4,
    "eff": 1.4,
    "fuente": "modelo",
-   "plazo_h": 40.0,
+   "plazo_h": 39.0,
    "margen": 0.43,
    "etiqueta": null,
    "evento": "-",
@@ -159,7 +156,7 @@ window.VIGIA = {
    "pico": 1.35,
    "eff": 1.35,
    "fuente": "modelo",
-   "plazo_h": 65.0,
+   "plazo_h": 64.0,
    "margen": 0.44,
    "etiqueta": null,
    "evento": "-",
@@ -189,7 +186,7 @@ window.VIGIA = {
    "pico": 1.56,
    "eff": 1.56,
    "fuente": "modelo",
-   "plazo_h": 89.0,
+   "plazo_h": 88.0,
    "margen": 0.49,
    "etiqueta": null,
    "evento": "-",
@@ -580,8 +577,8 @@ window.VIGIA = {
  "bajante": {
   "ref": 0.4,
   "ahora": {
-   "hora": "2026-12-03T09:29",
-   "altura": 1.74,
+   "hora": "2026-12-03T10:29",
+   "altura": 1.62,
    "va": "quieta"
   },
   "medidas_hoy": [],
