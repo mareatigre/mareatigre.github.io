@@ -2,12 +2,13 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pronóstico y medición · Vigía de Marea Tigre</title>
-<!-- ?v=13m: versión de estilo.css y comun.js. Cambiarla en las 4 páginas cada vez que cambie alguno de los dos
+<!-- ?v=19f: versión de estilo.css y comun.js. Cambiarla en las 4 páginas cada vez que cambie alguno de los dos
      (si no, el navegador puede usar uno guardado viejo con el HTML nuevo y la página queda en blanco, 30/11). -->
-<link rel="stylesheet" href="estilo.css?v=13m">
+<link rel="stylesheet" href="estilo.css?v=19f">
 <script src="datos/estado.js"></script>
 <script src="datos/ejemplos.js"></script>
-<script src="comun.js?v=13m"></script>
+<script src="datos/onda.js"></script>  <!-- (v19f) avisos del SHN leídos por Claude (ver buzonAvisos en comun.js) -->
+<script src="comun.js?v=19f"></script>
 </head><body><main id="app"></main>
 <script>
 // Previsto N días antes contra lo medido. `resultados_plazo` lo manda vigia_servidor v6 ({"1": [...], ..., "4": [...]});

@@ -2,9 +2,9 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vigía de Marea · Tigre</title>
-<!-- ?v=13m: versión de estilo.css y comun.js. Cambiarla en las 4 páginas cada vez que cambie alguno de los dos
+<!-- ?v=19f: versión de estilo.css y comun.js. Cambiarla en las 4 páginas cada vez que cambie alguno de los dos
      (si no, el navegador puede usar uno guardado viejo con el HTML nuevo y la página queda en blanco, 30/11). -->
-<link rel="stylesheet" href="estilo.css?v=13m">
+<link rel="stylesheet" href="estilo.css?v=19f">
 <!-- (v18h, 02/12) App instalable: manifiesto, íconos y un service worker MÍNIMO (sin caché, ver sw.js). -->
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#123047">
@@ -13,8 +13,8 @@
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 <script src="datos/estado.js"></script>
 <script src="datos/ejemplos.js"></script>
-<script src="comun.js?v=13m"></script>
-<script src="datos/onda.js"></script>  <!-- (v18) alturas leídas del SHN por el buzón; si no está, la página sigue igual -->
+<script src="datos/onda.js"></script>  <!-- (v18) alturas leídas del SHN por el buzón; si no está, la página sigue igual. (v19f) antes de comun.js -->
+<script src="comun.js?v=19f"></script>
 <script>
 // (v18d, 02/12, pedido de Fernando) Durante una sudestada OFICIAL (aviso o alerta del SHN con alturas previstas por
 // estación), la portada abre directamente "La onda": desde VENTANA_ANTES_H antes de la primera hora prevista (La Plata)

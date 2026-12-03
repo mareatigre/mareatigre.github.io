@@ -185,7 +185,16 @@ const listaY = xs => xs.length < 2 ? (xs[0] || "") : xs.slice(0, -1).join(", ") 
 // (02/12, v13m, Fernando) Y también el pronóstico si hay un aviso/alerta en memoria Y el modelo se leyó: el pico lo da el
 // aviso oficial y el resto de los días el modelo. Sin esto, el 02/12 a las 14:00, en plena Alerta Nº 1, la página decía
 // "Sin el pronóstico de Hidrografía desde hace 27 horas". Si el aviso vence o se cae el modelo, el cartel vuelve solo.
-const cubierta = n => n === "Alturas SHN" || (n === "Avisos SHN" && !!V.avisos_memoria) ||
+// (03/12, v19f, Fernando) Y los avisos, si el buzón (la página del SHN leída por Claude a las 07:31 y 19:31, datos/onda.js)
+// tiene menos de BUZON_AVISOS_H horas: ahí dice si hay aviso/alerta o no. 24 h = se puede perder una lectura antes de que
+// vuelva el cartel (elección, sin datos). Una página que no carga onda.js queda como antes.
+const BUZON_AVISOS_H = 24;
+const buzonAvisos = (() => { try {
+  const O = window.ONDA; if (!O || !O.escrito || (Date.now() - new Date(O.escrito)) / 36e5 > BUZON_AVISOS_H) return null;
+  const sf = (O.estaciones || []).find(e => e.nombre === "San Fernando");
+  return {t: O.escrito, alerta: !!(sf && sf.prev), emision: sf && sf.emision};
+} catch (e) { return null; } })();
+const cubierta = n => n === "Alturas SHN" || (n === "Avisos SHN" && (!!V.avisos_memoria || !!buzonAvisos)) ||
   (n === "Pronóstico SHN" && (!!V.pron_memoria || (!!V.avisos_memoria && !!(V.fuentes || {})["Modelo SHN"])));
 function atrasos() {
   // (v13h) La hora, el cartel y el texto salen SOLO de las fuentes caídas que no están cubiertas. Antes la hora era la
@@ -281,7 +290,11 @@ function cabecera(activa) {
     (a.todo ? (a.t ? `Últimos datos de ${a.org}: ${cuando(a.t)}` : `${a.org} no respondió en la última consulta`)
             : (a.t ? `${a.linea || `Últimas ${a.soloAlturas ? "alturas medidas" : "lecturas"}`} de ${a.org}: ${cuando(a.t)}`
                    : `Sin ${a.que} de ${a.org} en la última consulta`)) + `</p>`).join("");
+  // (v19f) Avisos del SHN leídos por Claude: línea gris con lo que vio y cuándo (si no hay un aviso cargado en memoria).
+  const B = buzonAvisos, notaBuzon = !B || V.avisos_memoria || !(V.fuentes || {}).hasOwnProperty("Avisos SHN") || V.fuentes["Avisos SHN"] ? "" :
+    `<p class="actualizado chico mut" style="margin-top:-8px">Avisos del SHN: ${B.alerta ? (B.emision || "aviso vigente").replace(/ N° /, " Nº ")
+      : B.emision && /^CESE/i.test(B.emision) ? "terminó la alerta (cese)" : "ninguno vigente"} (visto ${cuando(B.t)})</p>`;
   return `<header class="top"><a class="marca" href="${enl('index.html')}">🌊 Vigía de Marea · Tigre</a>
     <nav>${L.filter(l => l[0] !== activa).map(l => `<a href="${enl(l[0])}">${l[1]}</a>`).join("")}</nav></header>
-    <p class="actualizado">Última actualización: <b>${cuando(V.actualizado)}</b></p>${notaModelo}${notaFuentes}`;
+    <p class="actualizado">Última actualización: <b>${cuando(V.actualizado)}</b></p>${notaModelo}${notaFuentes}${notaBuzon}`;
 }
