@@ -291,16 +291,19 @@ function finAlerta() {
     <p class="fa-nota">📝 Anotá esta medida real: te puede servir de referencia para la próxima alerta.</p></section>`;
 }
 
-// (v18d) Botón grande a "La onda" mientras haya aviso/alerta del SHN con alturas previstas y el buzón al día (< 3 h).
+// (v19g, 04/12, Fernando) El botón a "La onda" aparece SOLO durante una sudestada oficial: el buzón trae alguna estación
+// con altura prevista por el aviso/alerta del SHN. Sin eso (incluido después del cese) no se muestra nada.
+// Si las lecturas se atrasan más de 3 h, el botón sigue (sin alturas viejas) hasta VENTANA_DESPUES_H después de la última
+// hora prevista; así una lectura que falla no esconde la alerta, y un onda.js trabado no la deja para siempre.
 function ondaDestacada() {
-  // (v18e, Fernando) El botón queda SIEMPRE. Con el buzón al día (< 3 h) muestra las alturas de ahora; si no, una línea fija.
-  // (v19d/e, Fernando) "En vivo" solo con una alerta vigente (alguna estación con altura prevista): después del cese el buzón
-  // deja de leerse y las alturas del botón eran viejas. Fuera de las alertas, el texto fijo.
-  const O = window.ONDA, fresco = O && Date.now() - new Date(O.escrito) <= 3 * 36e5 && O.estaciones.some(e => e.prev);
+  const O = window.ONDA; if (!O) return "";
+  const ps = O.estaciones.filter(e => e.prev).map(e => +new Date(e.prev.t)); if (!ps.length) return "";
+  const fresco = Date.now() - new Date(O.escrito) <= 3 * 36e5;
+  if (!fresco && Date.now() > Math.max(...ps) + VENTANA_DESPUES_H * 36e5) return "";
   const corto = {"La Plata": "La Plata", "Palermo": "Bs. As.", "San Fernando": "San Fernando"};
   const ahora = fresco ? O.estaciones.filter(e => corto[e.nombre] && e.ultima).map(e => `${corto[e.nombre]} ${m2(e.ultima.h)}`).join(" · ") : "";
   return `<a class="onda-dest" href="${enl('onda.html')}"><span class="ico">〰️</span>
-    <span><b>${fresco ? "Seguí la onda en vivo" : "La onda"}</b><span class="d">${ahora || (O && O.ultima_alerta && finAlerta() ? "Cómo fue la onda de esta alerta: La Plata, Buenos Aires y San Fernando" : "Cómo sube el agua en una sudestada: La Plata, Buenos Aires y San Fernando")}</span></span><span class="fl">›</span></a>`;
+    <span><b>${fresco ? "Seguí la onda en vivo" : "La onda"}</b><span class="d">${ahora || "Cómo sube el agua en una sudestada: La Plata, Buenos Aires y San Fernando"}</span></span><span class="fl">›</span></a>`;
 }
 document.getElementById("app").innerHTML = cabecera("index.html") + avisosArriba() + `
   <section class="veredicto n-${clase}">
