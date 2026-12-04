@@ -2,7 +2,7 @@
 window.VIGIA = {
  "ejemplo": false,
  "version": 1,
- "actualizado": "2026-12-04T02:00",
+ "actualizado": "2026-12-04T03:00",
  "referencia": "San Fernando",
  "nivel": "normal",
  "ocurriendo": false,
@@ -12,15 +12,15 @@ window.VIGIA = {
   "alerta": 2.9
  },
  "ultima_real": {
-  "hora": "2026-12-04T01:29",
-  "altura": 1.38,
+  "hora": "2026-12-04T02:39",
+  "altura": 1.58,
   "fresco": true,
   "fuente": "INA"
  },
  "medido_hoy": {
-  "hora": "2026-12-04T01:29",
-  "altura": 1.38,
-  "lecturas": 12
+  "hora": "2026-12-04T02:39",
+  "altura": 1.58,
+  "lecturas": 24
  },
  "senal_ina": "fuerte",
  "avisos_memoria": null,
@@ -35,13 +35,13 @@ window.VIGIA = {
  "ultima_lectura": {
   "Pronóstico SHN": "2026-12-01T11:00",
   "Avisos SHN": "2026-12-01T10:00",
-  "Alturas SHN": "2026-12-04T02:00",
-  "Modelo SHN": "2026-12-04T02:00",
-  "Ríos INA": "2026-12-04T02:00"
+  "Alturas SHN": "2026-12-04T03:00",
+  "Modelo SHN": "2026-12-04T03:00",
+  "Ríos INA": "2026-12-04T03:00"
  },
  "modelo": {
   "inicializado": "2026-12-03T15:00",
-  "horas": 11.0,
+  "horas": 12.0,
   "usado": true,
   "atrasado": false,
   "vigente": true
@@ -63,7 +63,7 @@ window.VIGIA = {
    "pico": 1.62,
    "eff": 1.62,
    "fuente": "modelo",
-   "plazo_h": 1.0,
+   "plazo_h": 0.0,
    "margen": 0.25,
    "etiqueta": null,
    "evento": "-",
@@ -93,7 +93,7 @@ window.VIGIA = {
    "pico": 1.55,
    "eff": 1.55,
    "fuente": "modelo",
-   "plazo_h": 24.0,
+   "plazo_h": 23.0,
    "margen": 0.39,
    "etiqueta": null,
    "evento": "-",
@@ -123,7 +123,7 @@ window.VIGIA = {
    "pico": 1.32,
    "eff": 1.32,
    "fuente": "modelo",
-   "plazo_h": 49.0,
+   "plazo_h": 48.0,
    "margen": 0.44,
    "etiqueta": null,
    "evento": "-",
@@ -153,7 +153,7 @@ window.VIGIA = {
    "pico": 1.48,
    "eff": 1.48,
    "fuente": "modelo",
-   "plazo_h": 73.0,
+   "plazo_h": 72.0,
    "margen": 0.46,
    "etiqueta": null,
    "evento": "-",
@@ -544,9 +544,9 @@ window.VIGIA = {
  "bajante": {
   "ref": 0.4,
   "ahora": {
-   "hora": "2026-12-04T01:29",
-   "altura": 1.38,
-   "va": "subiendo"
+   "hora": "2026-12-04T02:39",
+   "altura": 1.58,
+   "va": "quieta"
   },
   "medidas_hoy": [],
   "proximas": [
