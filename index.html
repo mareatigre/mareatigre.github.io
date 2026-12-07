@@ -537,8 +537,7 @@ function panorama() {
     <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Altura medida y prevista en San Fernando">${g}</svg>
     <ul class="ley">${ley}</ul>
     ${hitos.length ? `<div class="hitos">${hitos.map(tarjetaHito).join("")}</div>` : ""}
-    <p class="chico mut">Lo medido llega del INA con 30 a 90 minutos de atraso (es el mismo dato del mareógrafo del SHN).
-      ${conCorr ? "Las bajamares van con la hora corregida por lo medido (ver Bajante); por eso pueden no caer sobre la curva punteada. " : ""}En Tigre, aprox. una hora después.</p>
+    ${conCorr ? `<p class="chico mut">Las bajamares van con la hora corregida por lo medido (ver Bajante); por eso pueden no caer sobre la curva punteada.</p>` : ""}
   </section>`;
 }
 
