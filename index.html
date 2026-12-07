@@ -63,13 +63,19 @@ window.ONDA_ACTIVA = (() => { try {
 .veredicto.corto .titulo{font-size:22px;margin:0 0 6px} .veredicto.corto .ic{font-size:26px}
 .veredicto.corto .cu{font-size:16px} .veredicto.corto .cu .al{font-size:21px;white-space:nowrap}
 .veredicto.corto .ti{font-size:14px;color:var(--ink2);margin-top:2px}
-.veredicto.corto .chs{font-size:15px;margin:8px 0 4px}
+.veredicto.corto .chs{font-size:15px;margin:6px 0 2px}
 .veredicto.corto .ahora{margin-top:6px}
-.veredicto.corto .mas{margin-top:8px;font-size:14.5px} .veredicto.corto .mas summary{cursor:pointer;color:var(--agua);font-weight:600;list-style:none}
+.veredicto.corto .mas{margin-top:4px;font-size:14.5px} .veredicto.corto .mas summary{cursor:pointer;color:var(--agua);font-weight:600;list-style:none}
 .veredicto.corto .mas summary::-webkit-details-marker{display:none}
 .veredicto.corto .mas .izq{text-align:left;margin-top:6px} .veredicto.corto .mas p{margin:4px 0}
 .veredicto.corto .links{margin-top:6px;font-size:14px}
 .pano .ahora-p{font-size:16px;margin:-4px 0 4px}
+/* (v21b) Para que Día por día, el aviso y el panorama entren en la pantalla del celu */
+.card.dxd{padding:12px 14px} .card.dxd h2{margin:0 0 8px}
+.dxd .dia{padding:6px 2px} .dxd .dia .pto{margin:4px auto 3px}
+.plegable{margin-top:8px;font-size:14px} .plegable summary{cursor:pointer;color:var(--agua);font-weight:600;list-style:none}
+.plegable summary::-webkit-details-marker{display:none} .plegable .leyenda{margin-top:6px}
+.veredicto.corto{margin-bottom:10px} .card.pano{padding:12px 14px} .card.pano h2{margin:0 0 6px}
 /* (v20) Panorama del día */
 .pano .sub{font-size:13px;color:var(--mut);margin:-6px 0 8px}
 .pano .ley{list-style:none;padding:0;margin:4px 0 10px;font-size:12.5px;color:var(--ink2);display:flex;flex-wrap:wrap;gap:4px 14px}
@@ -207,12 +213,15 @@ function tarjetaDia(d) {
 
 function tiraDias() {
   const medido = V.dias.some(d => nomDia(d.fecha) === "Hoy" && V.medido_hoy && (d.cola || V.medido_hoy.altura >= d.eff));
+  // (v21b, 07/12, Fernando) Las aclaraciones y la leyenda de colores, plegadas en "Qué significa": que las tres tarjetas
+  // de arriba entren en la pantalla del celu.
   return `<div class="dias">${V.dias.map(tarjetaDia).join("")}</div>
+    <details class="plegable"><summary>Qué significa cada color ›</summary>${leyenda()}
     ${medido ? '<p class="chico mut">Hoy: arriba, el pico que ya pasó (medido en San Fernando); abajo, lo que queda previsto para el resto del día.</p>' : ""}
     ${V.escalera ? '<p class="chico mut">Debajo de cada altura: el rango probable.</p>' : ""}
     ${V.dias.some(d => d.parcial) ? '<p class="chico mut">* Día incompleto: el pronóstico no llega a cubrirlo entero.</p>' : ""}
     ${V.dias.some(d => tapado(d) && !d.cola) ? '<p class="chico mut">↗: el pico del modelo de ese día es el mismo que el SHN pone en el día de al lado (manda el SHN).</p>' : ""}
-    ${V.dias.some(d => fueraExp(d) && !d.cola && !tapado(d)) ? '<p class="chico mut">Días sin rango: más altos que todo lo que pudimos comparar con lo medido. “INA”: lo que da el pronóstico experimental del INA para esa pleamar.</p>' : ""}`;
+    ${V.dias.some(d => fueraExp(d) && !d.cola && !tapado(d)) ? '<p class="chico mut">Días sin rango: más altos que todo lo que pudimos comparar con lo medido. “INA”: lo que da el pronóstico experimental del INA para esa pleamar.</p>' : ""}</details>`;
 }
 
 // (24/11) Chance de pasar las alturas que importan, para la caja de alerta. Reemplaza al "Entre X y Y" (rango del 80 %):
@@ -314,14 +323,14 @@ function veredictoArriba(hayPano) {
     .filter(Boolean).map(x => `<p class="chico">${x}</p>`).join("") + amarillosAltos(d);
   return `<section class="veredicto corto n-${clase}">
     <div class="titulo"><span class="ic">${nv.ico}</span> ${nv.titulo}</div>
-    <div class="cu"><b>${nomDia(d.fecha)} ${d.hora} h</b> · <b class="al">${fx ? "modelo " : ""}${m2(fx ? d.pico : d.eff)}</b> en San Fernando</div>
-    <div class="ti">en Tigre, aprox. a las ${horaTigre(d.hora)} h</div>
+    <div class="cu"><b>${nomDia(d.fecha)} ${d.hora} h</b> · <b class="al">${fx ? "modelo " : ""}${m2(fx ? d.pico : d.eff)}</b> en San Fernando
+      <span class="ti">(Tigre ~${horaTigre(d.hora)} h)</span></div>
     ${ch ? `<div class="chs">${ch}</div>` : ""}
     ${masAlto ? `<div class="ti">${masAlto}</div>` : ""}
     ${ahoraAca}
     <details class="mas"><summary>Más datos ›</summary><div class="izq">${mas}
+      <p class="chico"><a href="https://www.hidro.gov.ar/oceanografia/AACRIOPLA.asp">Ver los avisos en Hidrografía</a></p>
       <p class="chico mut">Es una ayuda para prepararse: seguí al SHN y a Defensa Civil de Tigre.</p></div></details>
-    <div class="links"><a href="https://www.hidro.gov.ar/oceanografia/AACRIOPLA.asp">Ver en Hidrografía</a></div>
   </section>`;
 }
 
@@ -488,7 +497,7 @@ function panorama() {
   const hs = real.map(p => p[1]).concat(modV.map(p => p[1]), hitos.map(x => x.h));
   const y0 = Math.min(0, Math.floor(Math.min(...hs) * 2) / 2);
   const y1 = Math.max(V.umbrales.alerta + 0.3, Math.ceil(Math.max(...hs) * 2) / 2 + 0.25);
-  const W = 360, H = 220, L = 30, R = 8, A = 10, B = 24;
+  const W = 360, H = 175, L = 30, R = 8, A = 10, B = 24;
   const X = t => L + (t - t0) / (t1 - t0) * (W - L - R), Y = h => A + (y1 - h) / (y1 - y0) * (H - A - B);
   const linea = s => s.map(p => `${X(tMs(p[0])).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(" ");
   let g = "";
@@ -552,7 +561,7 @@ function ondaDestacada() {
 // tarjeta corta del aviso; después el Panorama del día con la altura actual.
 const panoHtml = panorama();
 document.getElementById("app").innerHTML = cabecera("index.html") + avisosArriba() + `
-  ${!max ? "" : `<section class="card"><h2>Día por día</h2>${tiraDias()}${leyenda()}</section>`}
+  ${!max ? "" : `<section class="card dxd"><h2>Día por día</h2>${tiraDias()}</section>`}
   ${veredictoArriba(!!panoHtml)}
   ${finAlerta()}
   ${ondaDestacada()}
