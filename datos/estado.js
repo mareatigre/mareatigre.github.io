@@ -2,7 +2,7 @@
 window.VIGIA = {
  "ejemplo": false,
  "version": 1,
- "actualizado": "2026-12-07T04:00",
+ "actualizado": "2026-12-07T05:00",
  "referencia": "San Fernando",
  "nivel": "posible",
  "ocurriendo": false,
@@ -12,15 +12,15 @@ window.VIGIA = {
   "alerta": 2.9
  },
  "ultima_real": {
-  "hora": "2026-12-07T03:39",
-  "altura": 0.36,
+  "hora": "2026-12-07T04:30",
+  "altura": 0.68,
   "fresco": true,
   "fuente": "INA"
  },
  "medido_hoy": {
-  "hora": "2026-12-07T00:00",
-  "altura": 0.5,
-  "lecturas": 37
+  "hora": "2026-12-07T04:30",
+  "altura": 0.68,
+  "lecturas": 47
  },
  "senal_ina": "fuerte",
  "avisos_memoria": null,
@@ -38,13 +38,13 @@ window.VIGIA = {
  "ultima_lectura": {
   "Pronóstico SHN": "2026-12-01T11:00",
   "Avisos SHN": "2026-12-01T10:00",
-  "Alturas SHN": "2026-12-07T04:00",
-  "Modelo SHN": "2026-12-07T04:00",
-  "Ríos INA": "2026-12-07T04:00"
+  "Alturas SHN": "2026-12-07T05:00",
+  "Modelo SHN": "2026-12-07T05:00",
+  "Ríos INA": "2026-12-07T05:00"
  },
  "modelo": {
   "inicializado": "2026-12-06T15:00",
-  "horas": 13.0,
+  "horas": 14.0,
   "usado": true,
   "atrasado": false,
   "vigente": true
@@ -75,7 +75,7 @@ window.VIGIA = {
    "pico": 2.09,
    "eff": 2.09,
    "fuente": "modelo",
-   "plazo_h": 19.0,
+   "plazo_h": 18.0,
    "margen": 0.38,
    "etiqueta": null,
    "evento": "-",
@@ -106,7 +106,7 @@ window.VIGIA = {
    "pico": 2.9,
    "eff": 2.9,
    "fuente": "modelo",
-   "plazo_h": 25.0,
+   "plazo_h": 24.0,
    "margen": 0.4,
    "etiqueta": "posible",
    "evento": "posible comp.",
@@ -137,7 +137,7 @@ window.VIGIA = {
    "pico": 1.69,
    "eff": 1.69,
    "fuente": "modelo",
-   "plazo_h": 49.0,
+   "plazo_h": 48.0,
    "margen": 0.44,
    "etiqueta": null,
    "evento": "-",
@@ -168,7 +168,7 @@ window.VIGIA = {
    "pico": 1.28,
    "eff": 1.28,
    "fuente": "modelo",
-   "plazo_h": 74.0,
+   "plazo_h": 73.0,
    "margen": 0.47,
    "etiqueta": null,
    "evento": "-",
@@ -575,8 +575,8 @@ window.VIGIA = {
  "bajante": {
   "ref": 0.4,
   "ahora": {
-   "hora": "2026-12-07T03:39",
-   "altura": 0.36,
+   "hora": "2026-12-07T04:30",
+   "altura": 0.68,
    "va": "quieta"
   },
   "medidas_hoy": [
