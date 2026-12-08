@@ -88,6 +88,13 @@ window.ONDA_ACTIVA = (() => { try {
 .hito.actual .al{font-size:25px}
 .hito .encurso{display:inline-block;font-size:11px;font-weight:700;color:var(--card);background:var(--agua);border-radius:999px;padding:0 7px;margin-left:4px;vertical-align:1px}
 .hito.pasado{opacity:.55;background:transparent}
+/* (v25) Mareas de cada día en "Día por día". */
+.dia .mareas{margin:7px 0 0;padding:6px 1px 0;border-top:1px solid var(--line);font-size:11.5px;letter-spacing:-.2px;line-height:1.6;text-align:left;font-variant-numeric:tabular-nums}
+.dia .mareas>div{display:flex;justify-content:space-between;gap:3px;white-space:nowrap}
+.dia .mareas i{font-style:normal;font-size:9.5px;margin-right:2px;vertical-align:1px} .dia .mareas b{font-weight:700}
+.dia .mareas .sube i{color:var(--agua)} .dia .mareas .baja i{color:var(--mut)}
+.dia .mareas .ya{opacity:.45}
+@media (max-width:380px){.dia .mareas{font-size:10.5px}.dia .mareas i{font-size:8.5px;margin-right:1px}} .dia .mareas .nada{color:var(--mut);justify-content:center;white-space:normal;text-align:center;line-height:1.3}
 /* (v24, 08/12, pedido de Fernando) Cartel de arriba más finito (menos de la mitad de alto): ícono al costado, letra más chica. */
 .veredicto.fino{display:flex;align-items:center;gap:12px;text-align:left;padding:9px 14px;margin-bottom:10px}
 .veredicto.fino .icono{font-size:28px;flex:none} .veredicto.fino .titulo{font-size:19px;margin:0;line-height:1.2}
@@ -228,14 +235,35 @@ function tarjetaDia(d) {
       <div class="hs">${hs}</div>${luego}</div>`;
 }
 
+// (v25, 08/12, pedido de Fernando) Debajo de cada día, TODAS sus mareas en orden: ▲ pleamar / ▼ bajamar, hora de San
+// Fernando y altura. Sirve a quien sale con embarcación por el Delta. Mismos hitos que el Panorama (hitosDia): lo que ya
+// pasó, medido por el INA; lo que viene, del boletín del SHN o del modelo (bajamares con la hora corregida de Bajante).
+// Las pleamares que el resto de la página ya muestra van con la misma altura (d.eff).
+function mareasPorDia() {
+  const D = window.DIA, out = {};
+  if (!D || !V.dias.length) return out;
+  const t0 = tMs(V.dias[0].fecha + "T00:00"), t1 = tMs(V.dias[V.dias.length - 1].fecha + "T23:59");
+  const real = (D.real && D.real.puntos || []).filter(p => tMs(p[0]) >= t0 - 3 * 36e5);
+  const mod = (D.modelo && D.modelo.puntos || []);
+  for (const x of hitosDia(D, real, mod, t0, t1)) (out[x.t.slice(0, 10)] = out[x.t.slice(0, 10)] || []).push(x);
+  return out;
+}
+function listaMareas(xs, hayM) {
+  if (!xs || !xs.length) return hayM ? `<div class="mareas"><div class="nada">sin pronóstico aún</div></div>` : "";
+  return `<div class="mareas">${xs.map(x => `<div class="${x.fuente === "medido" ? "ya" : ""}${x.tipo === "P" ? " sube" : " baja"}">`
+    + `<span><i>${x.tipo === "P" ? "▲" : "▼"}</i>${hhmm(x.t)}</span><b>${m2s(x.h)}</b></div>`).join("")}</div>`;
+}
+
 function tiraDias() {
+  const MP = mareasPorDia(), hayM = Object.keys(MP).length > 0;
   const medido = V.dias.some(d => nomDia(d.fecha) === "Hoy" && V.medido_hoy && (d.cola || V.medido_hoy.altura >= d.eff));
   // (v21b, 07/12, Fernando) Las aclaraciones y la leyenda de colores, plegadas en "Qué significa": que las tres tarjetas
   // de arriba entren en la pantalla del celu.
-  return `<div class="dias">${V.dias.map(tarjetaDia).join("")}</div>
+  return `<div class="dias">${V.dias.map(d => tarjetaDia(d).trim().replace(/<\/div>$/, listaMareas(MP[d.fecha], hayM) + "</div>")).join("")}</div>
     <details class="plegable"><summary>Qué significa cada color ›</summary>${leyenda()}
     ${medido ? '<p class="chico mut">Hoy: arriba, el pico que ya pasó (medido en San Fernando); abajo, lo que queda previsto para el resto del día.</p>' : ""}
     ${V.escalera ? '<p class="chico mut">Debajo de cada altura: el rango probable.</p>' : ""}
+    ${hayM ? '<p class="chico mut">Abajo de cada día, todas sus mareas: ▲ pleamar (sube hasta ahí) y ▼ bajamar (baja hasta ahí), con la hora de San Fernando; en Tigre, cerca de 1 h después. En gris, las que ya pasaron (medidas por el INA). Las que vienen salen del pronóstico del SHN o de su modelo; las bajamares, con la hora corregida de la pestaña Bajante.</p>' : ""}
     ${V.dias.some(d => d.parcial) ? '<p class="chico mut">* Día incompleto: el pronóstico no llega a cubrirlo entero.</p>' : ""}
     ${V.dias.some(d => tapado(d) && !d.cola) ? '<p class="chico mut">↗: el pico del modelo de ese día es el mismo que el SHN pone en el día de al lado (manda el SHN).</p>' : ""}
     ${V.dias.some(d => fueraExp(d) && !d.cola && !tapado(d)) ? '<p class="chico mut">Días sin rango: más altos que todo lo que pudimos comparar con lo medido. “INA”: lo que da el pronóstico experimental del INA para esa pleamar.</p>' : ""}</details>`;
@@ -479,6 +507,11 @@ function hitosDia(D, real, mod, t0, t1) {
   let bajas = V.bajante && V.bajante.proximas ? V.bajante.proximas.map(b => ({t: sinCero(b.t), h: b.altura, tipo: "B",
     fuente: b.fuente === "SHN" ? "SHN" : "modelo", t_mod: b.t_mod, rango: b.rango, mas_bajo: b.mas_bajo, n: b.n, bajo_ref: b.bajo_ref}))
     : extremosModelo(mod).filter(x => x.tipo === "B");
+  // (v25) La pestaña Bajante trae solo las próximas ~5 bajamares: más allá, las del modelo tal cual.
+  if (V.bajante && V.bajante.proximas && V.bajante.proximas.length) {
+    const ultB = Math.max(...bajas.map(x => tMs(x.t)));
+    bajas = bajas.concat(extremosModelo(mod).filter(x => x.tipo === "B" && tMs(x.t) > ultB + MISMO_PICO_H * 36e5));
+  }
   for (const s of shn.filter(x => x.tipo === "B")) {
     bajas = bajas.filter(x => Math.abs(tMs(x.t) - tMs(s.t)) > MISMO_PICO_H * 36e5);
     bajas.push(s);
