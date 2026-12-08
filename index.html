@@ -97,7 +97,8 @@ window.ONDA_ACTIVA = (() => { try {
 .dxd .fm .ms{flex:1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 4px}
 .dxd .fm .m{white-space:nowrap} .dxd .fm .m b{font-weight:700;margin-left:3px}
 .dxd .fm i{font-style:normal;font-size:9px;margin-right:1px;vertical-align:1px}
-.dxd .fm .sube i{color:var(--agua)} .dxd .fm .baja i{color:var(--mut)} .dxd .fm .ya{opacity:.45}
+.dxd .fm .act{outline:2px solid var(--agua);outline-offset:1px;border-radius:5px;background:color-mix(in srgb,var(--agua) 14%,transparent);padding:0 2px}
+.dxd .fm .sube i{color:var(--agua)} .dxd .encuadro{outline:1.5px solid var(--agua);border-radius:4px;padding:0 3px} .dxd .fm .baja i{color:var(--mut)} .dxd .fm .ya{opacity:.45}
 @media (max-width:400px){.dxd .fm{font-size:11.5px;letter-spacing:-.3px}.dxd .fm .dn{width:27px}.dxd .fm .ms{gap:2px 3px}.dxd .fm i{font-size:8.5px}}
 @media (max-width:370px){.dxd .fm{font-size:11px;gap:4px;letter-spacing:-.3px}.dxd .fm .dn{width:26px}.dxd .fm .ms{gap:2px 3px}.dxd .fm i{font-size:8px}.dxd .fm .m b{margin-left:2px}}
 /* (v24, 08/12, pedido de Fernando) Cartel de arriba más finito (menos de la mitad de alto): ícono al costado, letra más chica. */
@@ -255,16 +256,21 @@ function mareasPorDia() {
 }
 // (v25b, Fernando) Un renglón por día, para leer de izquierda a derecha: "Hoy  ▼ 03:45 1,94  ▲ 05:15 2,11 ...".
 // Las tarjetas de arriba quedan como estaban (menos números a la vista).
+// (v25c, Fernando) Recuadrada, la marea EN CURSO: la misma regla que el Panorama (la primera prevista que no pasó, con la
+// hora de ahora; sigue en curso hasta EN_CURSO_H después de su hora).
+const EN_CURSO_H = 1;
 function renglonesMareas(MP) {
+  const ya = Date.now(), todas = V.dias.flatMap(d => MP[d.fecha] || []);
+  const act = todas.find(x => x.fuente !== "medido" && tMs(x.t) >= ya - EN_CURSO_H * 36e5);
   const filas = V.dias.map(d => {
     const xs = MP[d.fecha] || [];
-    const cel = xs.length ? xs.map(x => `<span class="m ${x.tipo === "P" ? "sube" : "baja"}${x.fuente === "medido" ? " ya" : ""}">`
+    const cel = xs.length ? xs.map(x => `<span class="m ${x.tipo === "P" ? "sube" : "baja"}${x.fuente === "medido" || (x.fuente !== "medido" && tMs(x.t) < ya - EN_CURSO_H * 36e5) ? " ya" : ""}${x === act ? " act" : ""}"${x === act ? ' title="en curso: el agua va hacia acá"' : ""}>`
       + `<i>${x.tipo === "P" ? "▲" : "▼"}</i>${hhmm(x.t)}<b>${m2s(x.h)}</b></span>`).join("")
       : `<span class="mut">sin pronóstico aún</span>`;
     const nd = nomDia(d.fecha) === "Hoy" ? "Hoy" : new Date(d.fecha + "T12:00").toLocaleDateString("es-AR", {weekday: "short"}).replace(".", "");
     return `<div class="fm"><span class="dn">${nd[0].toUpperCase() + nd.slice(1, 3)}</span><span class="ms">${cel}</span></div>`;
   });
-  return `<div class="mareas"><div class="mt">Mareas <span class="mut">· ▲ sube hasta · ▼ baja hasta · hora de San Fernando</span></div>${filas.join("")}</div>`;
+  return `<div class="mareas"><div class="mt">Mareas <span class="mut">· ▲ sube hasta · ▼ baja hasta · <span class="encuadro">recuadro</span>: hacia dónde va ahora · hora de San Fernando</span></div>${filas.join("")}</div>`;
 }
 
 function tiraDias() {
@@ -604,7 +610,6 @@ function panorama() {
   // (v23) "En curso" = la primera marea prevista hacia la que va el agua. Se cuenta con la HORA DE AHORA, no con lo
   // último medido (el INA llega con 30-90 min de atraso). Una prevista sigue "en curso" hasta EN_CURSO_H después de su
   // hora (alrededor del pico el agua casi no cambia); después pasa a "ya pasó". 1 h: elección de Claude, sin datos.
-  const EN_CURSO_H = 1;
   const yaPaso = x => x.fuente === "medido" || tMs(x.t) < ya - EN_CURSO_H * 36e5;
   const iAct = hitos.findIndex(x => !yaPaso(x));
   const estados = hitos.map((x, i) => yaPaso(x) ? "pasado" : i === iAct ? "actual" : "proximo");
