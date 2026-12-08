@@ -83,6 +83,11 @@ window.ONDA_ACTIVA = (() => { try {
 .hitos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .hito{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--bg)}
 .hito.pasado{opacity:.75}
+/* (v23, 08/12, pedido de Fernando) Tres niveles: la marea EN CURSO resaltada, las que vienen como siempre, las pasadas más tenues. */
+.hito.actual{border:2px solid var(--agua);background:color-mix(in srgb,var(--agua) 14%,var(--card));padding:7px 9px;box-shadow:0 1px 6px color-mix(in srgb,var(--agua) 25%,transparent)}
+.hito.actual .al{font-size:25px}
+.hito .encurso{display:inline-block;font-size:11px;font-weight:700;color:var(--card);background:var(--agua);border-radius:999px;padding:0 7px;margin-left:4px;vertical-align:1px}
+.hito.pasado{opacity:.55;background:transparent}
 .hito .ti{font-size:12.5px;color:var(--mut)} .hito .al{font-size:22px;font-weight:800;white-space:nowrap}
 .hito .cu{font-size:13px;color:var(--ink2)} .hito .pr{font-size:12.5px;margin-top:4px;color:var(--ink)}
 .hito.n-aviso{border-color:var(--avi)} .hito.n-alerta{border-color:var(--ale)}
@@ -465,7 +470,8 @@ function hitosDia(D, real, mod, t0, t1) {
   return medidos.concat(pleas, bajas).sort((a, b) => tMs(a.t) - tMs(b.t));
 }
 
-function tarjetaHito(x) {
+// (v23) est = "pasado" | "actual" | "proximo" (lo decide panorama()).
+function tarjetaHito(x, est) {
   const pasado = x.fuente === "medido";
   const nom = x.tipo === "P" ? "▲ Pleamar" : "▼ Bajamar";
   const tig = x.tipo === "P" || x.fuente !== "medido" ? ` · Tigre ~${horaTigre(hhmm(x.t))}` : "";
@@ -479,7 +485,9 @@ function tarjetaHito(x) {
   if (x.rango) pr = `8 de cada 10 veces: entre <b>${m2s(x.rango[0])} y ${m2(x.rango[1])}</b>`
     + (x.mas_bajo != null ? `<br>lo más bajo visto: ${m2(x.mas_bajo)}${x.n < 15 ? " (pocos casos)" : ""}` : "");
   const nv = !pasado && x.tipo === "P" ? nivelAltura(x.h) : "normal";
-  return `<div class="hito${pasado ? " pasado" : ""} n-${nv}"><div class="ti">${nom}${pasado ? " · ya pasó" : ""}</div>
+  const etiq = est === "actual" ? ` <span class="encurso">en curso</span>`
+    : pasado ? " · ya pasó" : est === "pasado" ? " · ya pasó (prevista)" : "";
+  return `<div class="hito ${est || (pasado ? "pasado" : "proximo")} n-${nv}"><div class="ti">${nom}${etiq}</div>
     <div class="al">${x.bajo_ref ? "🔻 " : ""}${m2(x.h)}</div>
     <div class="cu">${diaHoraP(x.t)}${tig}</div>
     ${pr ? `<div class="pr">${pr}</div>` : ""}<span class="chip">${chip}</span></div>`;
@@ -530,13 +538,20 @@ function panorama() {
     modV.length > 1 ? mues(`<line x1="0" x2="26" y1="5" y2="5" stroke="var(--agua)" stroke-width="1.6" stroke-dasharray="2 3"/>`, "modelo del SHN") : "",
     hitos.some(x => x.fuente === "SHN") ? mues(`<path d="M13 0L18 5L13 10L8 5Z" fill="var(--avi)"/>`, "pronóstico oficial SHN") : ""].join("");
   const conCorr = hitos.some(x => x.t_mod);
+  // (v23) "En curso" = la primera marea prevista hacia la que va el agua. Se cuenta con la HORA DE AHORA, no con lo
+  // último medido (el INA llega con 30-90 min de atraso). Una prevista sigue "en curso" hasta EN_CURSO_H después de su
+  // hora (alrededor del pico el agua casi no cambia); después pasa a "ya pasó". 1 h: elección de Claude, sin datos.
+  const EN_CURSO_H = 1;
+  const yaPaso = x => x.fuente === "medido" || tMs(x.t) < ya - EN_CURSO_H * 36e5;
+  const iAct = hitos.findIndex(x => !yaPaso(x));
+  const estados = hitos.map((x, i) => yaPaso(x) ? "pasado" : i === iAct ? "actual" : "proximo");
   return `<section class="card pano"><h2>Panorama del día · San Fernando</h2>
     ${ultReal ? `<div class="ahora-p">Ahora: <b>${m2(ultReal.altura)}</b> <span class="mut">(${cuando(ultReal.hora)}${ultReal.fuente === "INA" ? ", INA" : ""})</span></div>`
       : sfBuzon ? `<div class="ahora-p">${txtBuzon(sfBuzon)}</div>` : ""}
     <p class="sub">${sub}</p>
     <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Altura medida y prevista en San Fernando">${g}</svg>
     <ul class="ley">${ley}</ul>
-    ${hitos.length ? `<div class="hitos">${hitos.map(tarjetaHito).join("")}</div>` : ""}
+    ${hitos.length ? `<div class="hitos">${hitos.map((x, i) => tarjetaHito(x, estados[i])).join("")}</div>` : ""}
     ${conCorr ? `<p class="chico mut">Las bajamares van con la hora corregida por lo medido (ver Bajante); por eso pueden no caer sobre la curva punteada.</p>` : ""}
   </section>`;
 }
