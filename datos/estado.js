@@ -2,7 +2,7 @@
 window.VIGIA = {
  "ejemplo": false,
  "version": 1,
- "actualizado": "2026-12-08T03:00",
+ "actualizado": "2026-12-08T04:00",
  "referencia": "San Fernando",
  "nivel": "normal",
  "ocurriendo": false,
@@ -12,15 +12,15 @@ window.VIGIA = {
   "alerta": 2.9
  },
  "ultima_real": {
-  "hora": "2026-12-08T02:49",
-  "altura": 1.96,
+  "hora": "2026-12-08T03:40",
+  "altura": 1.95,
   "fresco": true,
   "fuente": "INA"
  },
  "medido_hoy": {
   "hora": "2026-12-08T00:00",
   "altura": 2.15,
-  "lecturas": 30
+  "lecturas": 40
  },
  "senal_ina": "fuerte",
  "avisos_memoria": {
@@ -41,9 +41,9 @@ window.VIGIA = {
  "ultima_lectura": {
   "Pronóstico SHN": "2026-12-01T11:00",
   "Avisos SHN": "2026-12-01T10:00",
-  "Alturas SHN": "2026-12-08T03:00",
+  "Alturas SHN": "2026-12-08T04:00",
   "Modelo SHN": "2026-12-07T19:35",
-  "Ríos INA": "2026-12-08T03:00"
+  "Ríos INA": "2026-12-08T04:00"
  },
  "modelo": null,
  "rio": {
@@ -421,30 +421,30 @@ window.VIGIA = {
    {
     "desde": 2.5,
     "hasta": null,
-    "casos": 11,
-    "picos": 4,
-    "sesgo": -0.56,
-    "pocos": true
+    "casos": 16,
+    "picos": 6,
+    "sesgo": -0.7,
+    "pocos": false
    }
   ],
-  "total_picos": 77,
+  "total_picos": 79,
   "pocos_picos": 5,
   "max_previsto": 3.91,
   "max_previsto_pico": "2026-12-03T00:30"
  },
  "ina_prono": {
-  "emitido": "2026-12-07T09:00",
-  "hasta": "2026-12-11T09:00",
-  "pico": 2.48,
+  "emitido": "2026-12-07T15:00",
+  "hasta": "2026-12-11T15:00",
+  "pico": 2.38,
   "hora": "2026-12-08T06:00",
-  "alto": 2.83,
+  "alto": 2.73,
   "percentil": 95
  },
  "bajante": {
   "ref": 0.4,
   "ahora": {
-   "hora": "2026-12-08T02:49",
-   "altura": 1.96,
+   "hora": "2026-12-08T03:40",
+   "altura": 1.95,
    "va": "quieta"
   },
   "medidas_hoy": [
@@ -500,7 +500,7 @@ window.VIGIA = {
    },
    "subida": {
     "mediana": 4.0,
-    "n": 94,
+    "n": 95,
     "aplicada": 4.0
    },
    "medidas": 97,
