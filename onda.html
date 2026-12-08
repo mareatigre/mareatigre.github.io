@@ -197,9 +197,13 @@ function grafico() {
 // (v19b, 03/12, Fernando: solo las alturas y la nota) Tarjeta "Cómo terminó la alerta": lo que previó el SHN para San Fernando (altura y
 // hora del pico) contra lo que se midió. Se ve 24 h desde el cese de la alerta. Los datos y las horas de desde/hasta los
 // arma buzon.py v3 (datos/onda.js → ultima_alerta). Sin ese dato, o fuera de esas 24 h, no se muestra nada.
+const FIN_ALERTA_MIN_M = 3.00;   // (v24) ver finAlerta()
 function finAlerta() {
   const A = window.ONDA && window.ONDA.ultima_alerta;
   if (!A || A.h_med == null) return "";
+  // (v24, 08/12, pedido de Fernando) Solo para mareas grandes: previsto o medido de 3,00 m o más (criterio de Fernando).
+  // Con menos no aporta mucho; con más le sirve a la gente de referencia para la próxima.
+  if (Math.max(A.h_prev, A.h_med) < FIN_ALERTA_MIN_M) return "";
   const ya = Date.now();
   if (ya < +new Date(A.desde) || ya > +new Date(A.hasta)) return "";
   const cuandoFue = s => `${nomDia(s.slice(0, 10)).toLowerCase()} ${ddmm(s)} · ${hhmm(s)} h`;

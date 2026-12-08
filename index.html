@@ -88,6 +88,18 @@ window.ONDA_ACTIVA = (() => { try {
 .hito.actual .al{font-size:25px}
 .hito .encurso{display:inline-block;font-size:11px;font-weight:700;color:var(--card);background:var(--agua);border-radius:999px;padding:0 7px;margin-left:4px;vertical-align:1px}
 .hito.pasado{opacity:.55;background:transparent}
+/* (v24, 08/12, pedido de Fernando) Cartel de arriba más finito (menos de la mitad de alto): ícono al costado, letra más chica. */
+.veredicto.fino{display:flex;align-items:center;gap:12px;text-align:left;padding:9px 14px;margin-bottom:10px}
+.veredicto.fino .icono{font-size:28px;flex:none} .veredicto.fino .titulo{font-size:19px;margin:0;line-height:1.2}
+.veredicto.fino .bajada{font-size:14px} .veredicto.fino .ahora{margin-top:4px;font-size:13.5px}
+.veredicto.corto{padding:8px 13px;text-align:left} .veredicto.corto .titulo{font-size:17px;margin:0 0 2px} .veredicto.corto .ic{font-size:18px}
+.veredicto.corto .cu{font-size:14.5px;line-height:1.3} .veredicto.corto .cu .al{font-size:17px} .veredicto.corto .cu .ti{display:inline;font-size:13px}
+.veredicto.corto .chs{font-size:13.5px;margin:2px 0 0} .veredicto.corto>.ti{font-size:13px;margin-top:1px}
+.veredicto.corto .ahora{margin-top:2px;font-size:13.5px} .veredicto.corto .mas{margin-top:0;font-size:13.5px}
+.veredicto.corto{position:relative} .veredicto.corto .titulo{padding-right:92px}
+.veredicto.corto .fila{margin-top:2px} .veredicto.corto .fila .chs{margin:0}
+/* "Más datos ›" arriba a la derecha, en la línea del título: ahorra una línea. Al abrirlo, el texto aparece abajo. */
+.veredicto.corto .mas summary{position:absolute;top:10px;right:13px}
 .hito .ti{font-size:12.5px;color:var(--mut)} .hito .al{font-size:22px;font-weight:800;white-space:nowrap}
 .hito .cu{font-size:13px;color:var(--ink2)} .hito .pr{font-size:12.5px;margin-top:4px;color:var(--ink)}
 .hito.n-aviso{border-color:var(--avi)} .hito.n-alerta{border-color:var(--ale)}
@@ -313,14 +325,15 @@ function cajaAlerta() {
 // nivel sin día) siguen con el cartel y la caja de antes.
 function chancesCortas(d) {
   const us = V.escalera ? COLS.filter(u => u > d.eff).slice(0, 2) : [V.umbrales.aviso, V.umbrales.alerta];
-  return us.filter(u => prob(d, u) != null).map(u => `<b>${pct(prob(d, u))}</b> de pasar ${m2(u)}`).join(" · ");
+  // (v24) Más corto para que el cartel entre en menos alto: "<1 % de pasar 2,50 m · 3 % de 2,90 m".
+  return us.filter(u => prob(d, u) != null).map((u, i) => `<b>${pct(prob(d, u))}</b> de ${i ? "" : "pasar "}${m2(u)}`).join(" · ");
 }
 function veredictoArriba(hayPano) {
   const ahoraAca = hayPano ? "" : ahoraTxt;
   const d = V.nivel === "sin_datos" || V.nivel === "normal" || sinPron ? null : V.dias.filter(x => !x.cola && nivelDia(x) === V.nivel)[0];
-  if (!d || V.ocurriendo) return `<section class="veredicto n-${clase}">
-    <div class="icono">${nv.ico}</div><div class="titulo">${nv.titulo}</div><div class="bajada">${bajada}</div>
-    ${V.ocurriendo ? "" : ahoraAca}</section>` + cajaAlerta();
+  if (!d || V.ocurriendo) return `<section class="veredicto fino n-${clase}">
+    <div class="icono">${nv.ico}</div><div><div class="titulo">${nv.titulo}</div><div class="bajada">${bajada}</div>
+    ${V.ocurriendo ? "" : ahoraAca}</div></section>` + cajaAlerta();
   const fx = fueraExp(d);
   const ch = fx ? "" : chancesCortas(d);
   const masAlto = max && max !== d && !tapado(max) ? `Lo más alto: ${nomDia(max.fecha).toLowerCase()} ${max.hora} h, ${m2(fueraExp(max) ? max.pico : max.eff)}${max.fuente === "SHN" ? "" : " (modelo)"}` : "";
@@ -329,13 +342,13 @@ function veredictoArriba(hayPano) {
   return `<section class="veredicto corto n-${clase}">
     <div class="titulo"><span class="ic">${nv.ico}</span> ${nv.titulo}</div>
     <div class="cu"><b>${nomDia(d.fecha)} ${d.hora} h</b> · <b class="al">${fx ? "modelo " : ""}${m2(fx ? d.pico : d.eff)}</b> en San Fernando
-      <span class="ti">(Tigre ~${horaTigre(d.hora)} h)</span></div>
-    ${ch ? `<div class="chs">${ch}</div>` : ""}
+      <span class="ti">· Tigre ~${horaTigre(d.hora)}</span></div>
     ${masAlto ? `<div class="ti">${masAlto}</div>` : ""}
     ${ahoraAca}
+    <div class="fila">${ch ? `<div class="chs">${ch}</div>` : ""}
     <details class="mas"><summary>Más datos ›</summary><div class="izq">${mas}
       <p class="chico"><a href="https://www.hidro.gov.ar/oceanografia/AACRIOPLA.asp">Ver los avisos en Hidrografía</a></p>
-      <p class="chico mut">Es una ayuda para prepararse: seguí al SHN y a Defensa Civil de Tigre.</p></div></details>
+      <p class="chico mut">Es una ayuda para prepararse: seguí al SHN y a Defensa Civil de Tigre.</p></div></details></div>
   </section>`;
 }
 
@@ -372,9 +385,13 @@ const ahoraTxt = ultReal ? `<div class="ahora">Última altura medida en San Fern
 // (v19b, 03/12, Fernando: solo las alturas y la nota; v19d: también en onda.html, copia igual) Tarjeta "Cómo terminó la alerta": lo que previó el SHN para San Fernando (altura y
 // hora del pico) contra lo que se midió. Se ve 24 h desde el cese de la alerta. Los datos y las horas de desde/hasta los
 // arma buzon.py v3 (datos/onda.js → ultima_alerta). Sin ese dato, o fuera de esas 24 h, no se muestra nada.
+const FIN_ALERTA_MIN_M = 3.00;   // (v24) ver finAlerta()
 function finAlerta() {
   const A = window.ONDA && window.ONDA.ultima_alerta;
   if (!A || A.h_med == null) return "";
+  // (v24, 08/12, pedido de Fernando) Solo para mareas grandes: previsto o medido de 3,00 m o más (criterio de Fernando).
+  // Con menos no aporta mucho; con más le sirve a la gente de referencia para la próxima.
+  if (Math.max(A.h_prev, A.h_med) < FIN_ALERTA_MIN_M) return "";
   const ya = Date.now();
   if (ya < +new Date(A.desde) || ya > +new Date(A.hasta)) return "";
   const cuandoFue = s => `${nomDia(s.slice(0, 10)).toLowerCase()} ${ddmm(s)} · ${hhmm(s)} h`;
