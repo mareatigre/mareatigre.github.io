@@ -299,7 +299,11 @@ function tiraDias() {
   // (v21b, 07/12, Fernando) Las aclaraciones y la leyenda de colores, plegadas en "Qué significa": que las tres tarjetas
   // de arriba entren en la pantalla del celu.
   const hayB = DS.some(d => (MP[d.fecha] || []).some(x => x.tipo === "B"));
-  return `<div class="dias">${DS.map(d => tarjetaDia(d, MP)).join("")}</div>
+  // (v26b) Sin la regla, sus dos avisos chicos quedan acá, a la vista.
+  const notasRegla = conRegla ? "" : [
+    V.sube_al_final ? '<p class="chico"><b>Ojo:</b> la curva del modelo sigue subiendo al final de los 4 días; el pico puede ser mayor.</p>' : "",
+    V.senal_ina ? '<p class="chico mut">Los ríos vienen crecidos (dato del INA): por eso desde 2,40 m ya se considera aviso.</p>' : ""].join("");
+  return `<div class="dias">${DS.map(d => tarjetaDia(d, MP)).join("")}</div>${notasRegla}
     <details class="plegable"><summary>Qué significa cada color ›</summary>${leyenda()}
     ${hayB ? '<p class="chico mut">▼ abajo de cada día: la bajante más baja, con la hora de San Fernando (en Tigre, ~1 h después). Sale de la pestaña Bajante (hora corregida por lo medido); más adelante, del modelo del SHN tal cual. La altura no está corregida: en lo medido, el agua casi siempre quedó algo <b>más alta</b> que lo previsto.</p>' : ""}
     ${V.escalera ? '<p class="chico mut">Debajo de cada altura: el rango probable.</p>' : ""}
@@ -709,6 +713,10 @@ function ondaDestacada() {
 // (v26, 10/12, Fernando) Orden: cartel → AHORA (altura actual + mareas de hoy) → Día por día (desde mañana, con la
 // bajante) → … → gráfico con los renglones de mareas → regla. Menos números de pronóstico al principio, más "qué pasa ya".
 const P = panoDatos();
+// (v26b, Fernando) La regla solo cuando hay agua alta a la vista: nivel distinto de normal, o el pico más alto de los
+// próximos días llega a 2,40 m (V.umbrales.compuesto, la línea de "atención" de la propia regla). En días tranquilos
+// repetía lo de Día por día. Sus dos notas que importan igual (ríos crecidos; la curva sigue subiendo) pasan a Día por día.
+const conRegla = !!max && (V.nivel !== "normal" || altFx(max) >= V.umbrales.compuesto);
 document.getElementById("app").innerHTML = cabecera("index.html") + avisosArriba() + `
   ${veredictoArriba(true)}
   ${ahoraCaja(P)}
@@ -717,7 +725,7 @@ document.getElementById("app").innerHTML = cabecera("index.html") + avisosArriba
   ${ondaDestacada()}
   <div id="instalar"></div>
   ${panorama(P)}
-  ${!max ? "" : `<section class="card">
+  ${!conRegla ? "" : `<section class="card">
     <h2>¿Hasta dónde llegaría el agua?</h2>
     ${regla()}
     ${fueraExp(max) ? `<p class="chico">Lo más alto previsto por el modelo del SHN: <b>${m2(max.pico)}</b> ${elDia(max.fecha)} ${ddmm(max.fecha)}
