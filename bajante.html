@@ -7,7 +7,8 @@
 <link rel="stylesheet" href="estilo.css?v=19f">
 <script src="datos/estado.js"></script>
 <script src="datos/ejemplos.js"></script>
-<script src="datos/onda.js"></script>  <!-- (v19f) avisos del SHN leídos por Claude (ver buzonAvisos en comun.js) -->
+<script src="datos/onda.js"></script>
+<script src="datos/dia.js"></script>   <!-- (v28) lo medido cada 15 min del INA, el mismo de la portada -->  <!-- (v19f) avisos del SHN leídos por Claude (ver buzonAvisos en comun.js) -->
 <script src="comun.js?v=19f"></script>
 <style>
 /* (26/11) Pestaña Bajante: informativa, sin rojos. Solo se marca suave (amarillo) lo que podría quedar bajo la referencia. */
@@ -57,10 +58,40 @@ function filaMedida(b) {
     <span class="d">medida en San Fernando<br>(ya pasó)</span></div>`;
 }
 
+// (v28, 10/12, Fernando: "me muestra otra cosa que la página principal") Las bajantes YA MEDIDAS de hoy salen de lo mismo
+// que usa la portada: las lecturas cada 15 min del INA (datos/dia.js) con la misma regla (extremosMedidos, copiada tal
+// cual de index.html). Antes salían de bajantes.py con lecturas horarias: para dar una bajante por pasada pedía que el
+// agua hubiera subido 10 cm en lecturas de :45, y con agua lenta (10/12: 0,17 a las 14:15, 0,22 a las 15:45) seguía
+// mostrando "en curso" una bajante prevista de -0,08 m que ya no iba a pasar, mientras la portada ya decía "ya pasó".
+// La experiencia (rango, lo más bajo visto, corrección de hora) sigue saliendo de bajantes.py con lecturas horarias.
+// Sin dia.js (o viejo), todo como antes.
+const tMs = s => +new Date(s);   // (v28) de index.html
+const EN_CURSO_H = 3;               // el mismo de bajantes.py (v6): una prevista "en curso" se saca si hay una medida a 3 h o menos
+function extremosMedidos(s) {
+  const r = [], fin = s.length ? tMs(s[s.length - 1][0]) : 0;
+  for (let i = 0; i < s.length; i++) {
+    const ti = tMs(s[i][0]); if (fin - ti < 1.5 * 36e5) break;
+    const v = s.filter(p => Math.abs(tMs(p[0]) - ti) <= 2.5 * 36e5);
+    if (tMs(v[0][0]) > ti - 1.5 * 36e5 || !v.every((p, k) => k === 0 || tMs(p[0]) - tMs(v[k - 1][0]) <= 36e5)) continue;
+    const hs = v.map(p => p[1]), mx = Math.max(...hs), mn = Math.min(...hs);
+    if (mx - mn < 0.10) continue;
+    const tipo = s[i][1] === mx ? "P" : s[i][1] === mn ? "B" : null;
+    if (tipo && !r.some(x => x.tipo === tipo && ti - tMs(x.t) < 2.5 * 36e5)) r.push({t: s[i][0], h: s[i][1], tipo, fuente: "medido"});
+  }
+  return r;
+}
+const DIA_OK = (() => { const D = window.DIA, p = D && D.real && D.real.puntos;
+  return p && p.length > 1 && Date.now() - new Date(p[p.length - 1][0]) <= 6 * 36e5 ? D : null; })();
+const hoyStr = (V.actualizado || "").slice(0, 10);
+const medidasHoy = DIA_OK
+  ? extremosMedidos(DIA_OK.real.puntos).filter(x => x.tipo === "B" && x.t.slice(0, 10) === hoyStr).map(x => ({t: x.t, altura: x.h}))
+  : (B.medidas_hoy || []);
+const proximas = B.proximas.filter(b => !(b.en_curso &&
+  medidasHoy.some(m => Math.abs(new Date(m.t) - new Date(b.t)) <= EN_CURSO_H * 36e5)));
 function porDia() {
   const dias = {};
-  for (const b of B.medidas_hoy || []) (dias[b.t.slice(0, 10)] ||= []).push([b.t, filaMedida(b)]);
-  for (const b of B.proximas) (dias[b.t.slice(0, 10)] ||= []).push([b.t, fila(b)]);
+  for (const b of medidasHoy) (dias[b.t.slice(0, 10)] ||= []).push([b.t, filaMedida(b)]);
+  for (const b of proximas) (dias[b.t.slice(0, 10)] ||= []).push([b.t, fila(b)]);
   const k = Object.keys(dias).sort();
   if (!k.length) return `<section class="card"><p>No hay bajantes previstas ahora (sin pronóstico del SHN ni curva del modelo).</p></section>`;
   return k.map(d => `<section class="card"><h2>${nomDia(d)} <span class="mut" style="font-weight:400">${ddmm(d)}</span></h2>
@@ -68,7 +99,17 @@ function porDia() {
 }
 
 function ahoraTxt() {
-  const a = B.ahora;
+  let a = B.ahora;
+  // (v28) Si dia.js tiene una lectura más nueva, se usa esa (como la portada). Subiendo/bajando contra la de ~1 h antes,
+  // con la misma regla de bajantes.py (menos de 3 cm = "casi quieta").
+  if (DIA_OK) {
+    const p = DIA_OK.real.puntos, [tu, hu] = p[p.length - 1];
+    if (!a || new Date(tu) > new Date(a.hora)) {
+      const antes = p.filter(x => new Date(x[0]) <= new Date(tu) - 36e5).pop();
+      const ok = antes && new Date(tu) - new Date(antes[0]) <= 90 * 6e4, d = ok ? hu - antes[1] : 0;
+      a = {hora: tu, altura: Math.round(hu * 100) / 100, va: !ok ? null : d >= 0.03 ? "subiendo" : -d >= 0.03 ? "bajando" : "quieta"};
+    }
+  }
   // (01/12, v13d, Fernando) "Ahora" solo si lo medido está llegando EN VIVO (SHN o INA, `medidoAlDia` en comun.js).
   // B.ahora sale de la base: con el CSV cargado a mano decía "Ahora: 1,20 m (hoy 06:45 h), bajando" y así iba a quedar
   // hasta el próximo CSV. Sin dato en vivo, enlace a la tabla del SHN (lo mismo que la portada).
