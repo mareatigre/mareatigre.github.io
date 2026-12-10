@@ -2,7 +2,7 @@
 window.VIGIA = {
  "ejemplo": false,
  "version": 1,
- "actualizado": "2026-12-10T14:00",
+ "actualizado": "2026-12-10T15:00",
  "referencia": "San Fernando",
  "nivel": "normal",
  "ocurriendo": false,
@@ -12,15 +12,15 @@ window.VIGIA = {
   "alerta": 2.9
  },
  "ultima_real": {
-  "hora": "2026-12-10T13:29",
-  "altura": 0.19,
+  "hora": "2026-12-10T14:29",
+  "altura": 0.17,
   "fresco": true,
   "fuente": "INA"
  },
  "medido_hoy": {
   "hora": "2026-12-10T00:00",
   "altura": 1.33,
-  "lecturas": 152
+  "lecturas": 163
  },
  "senal_ina": "fuerte",
  "avisos_memoria": null,
@@ -38,13 +38,13 @@ window.VIGIA = {
  "ultima_lectura": {
   "Pronóstico SHN": "2026-12-01T11:00",
   "Avisos SHN": "2026-12-01T10:00",
-  "Alturas SHN": "2026-12-10T14:00",
-  "Modelo SHN": "2026-12-10T14:00",
-  "Ríos INA": "2026-12-10T14:00"
+  "Alturas SHN": "2026-12-10T15:00",
+  "Modelo SHN": "2026-12-10T15:00",
+  "Ríos INA": "2026-12-10T15:00"
  },
  "modelo": {
   "inicializado": "2026-12-10T03:00",
-  "horas": 11.0,
+  "horas": 12.0,
   "usado": true,
   "atrasado": false,
   "vigente": true
@@ -66,7 +66,7 @@ window.VIGIA = {
    "pico": 1.59,
    "eff": 1.59,
    "fuente": "modelo",
-   "plazo_h": 9.0,
+   "plazo_h": 8.0,
    "margen": 0.31,
    "etiqueta": null,
    "evento": "-",
@@ -96,7 +96,7 @@ window.VIGIA = {
    "pico": 2.35,
    "eff": 2.35,
    "fuente": "modelo",
-   "plazo_h": 17.0,
+   "plazo_h": 16.0,
    "margen": 0.36,
    "etiqueta": null,
    "evento": "-",
@@ -126,7 +126,7 @@ window.VIGIA = {
    "pico": 1.73,
    "eff": 1.73,
    "fuente": "modelo",
-   "plazo_h": 57.0,
+   "plazo_h": 56.0,
    "margen": 0.5,
    "etiqueta": null,
    "evento": "-",
@@ -156,7 +156,7 @@ window.VIGIA = {
    "pico": 1.81,
    "eff": 1.81,
    "fuente": "modelo",
-   "plazo_h": 59.0,
+   "plazo_h": 58.0,
    "margen": 0.51,
    "etiqueta": null,
    "evento": "-",
@@ -186,7 +186,7 @@ window.VIGIA = {
    "pico": 1.42,
    "eff": 1.42,
    "fuente": "modelo",
-   "plazo_h": 82.0,
+   "plazo_h": 81.0,
    "margen": 0.55,
    "etiqueta": null,
    "evento": "-",
@@ -592,8 +592,8 @@ window.VIGIA = {
  "bajante": {
   "ref": 0.4,
   "ahora": {
-   "hora": "2026-12-10T13:29",
-   "altura": 0.19,
+   "hora": "2026-12-10T14:29",
+   "altura": 0.17,
    "va": "quieta"
   },
   "medidas_hoy": [
@@ -612,6 +612,10 @@ window.VIGIA = {
    {
     "t": "2026-12-10T10:29",
     "altura": 0.35
+   },
+   {
+    "t": "2026-12-10T14:09",
+    "altura": 0.17
    }
   ],
   "proximas": [
@@ -695,13 +699,13 @@ window.VIGIA = {
     "corr_h": 2.0,
     "plazo": 4,
     "ancla": null,
-    "chance": 29,
-    "n": 14,
+    "chance": 33,
+    "n": 15,
     "rango": [
-     0.24,
-     0.77
+     0.19,
+     0.75
     ],
-    "mas_bajo": 0.18,
+    "mas_bajo": 0.05,
     "en_curso": false,
     "bajo_ref": true
    }
@@ -723,18 +727,18 @@ window.VIGIA = {
      "peor_fecha": "2026-11-20T22:45"
     },
     "3": {
-     "n": 54,
+     "n": 55,
      "promedio": 0.22,
-     "bajo_mas": 8,
-     "peor": -0.27,
-     "peor_fecha": "2026-12-10T05:49"
+     "bajo_mas": 9,
+     "peor": -0.3,
+     "peor_fecha": "2026-12-10T14:09"
     },
     "4": {
-     "n": 14,
-     "promedio": 0.09,
-     "bajo_mas": 4,
-     "peor": -0.25,
-     "peor_fecha": "2026-11-23T14:45"
+     "n": 15,
+     "promedio": 0.06,
+     "bajo_mas": 5,
+     "peor": -0.38,
+     "peor_fecha": "2026-12-10T14:09"
     }
    },
    "shn": {
@@ -746,20 +750,20 @@ window.VIGIA = {
    },
    "hora": {
     "mediana": 1.8,
-    "n": 192,
+    "n": 193,
     "aplicada": 2.0,
-    "mas_tarde": 152
+    "mas_tarde": 153
    },
    "subida": {
     "mediana": 4.0,
     "n": 117,
     "aplicada": 4.0
    },
-   "medidas": 119,
-   "bajo_ref": 14,
+   "medidas": 120,
+   "bajo_ref": 15,
    "mas_baja": {
-    "hora": "2026-11-04T23:45",
-    "altura": 0.19
+    "hora": "2026-12-10T14:09",
+    "altura": 0.17
    },
    "desde": "2026-10-17",
    "hasta": "2026-12-10",
@@ -767,7 +771,7 @@ window.VIGIA = {
     3.75,
     4.99
    ],
-   "casos_reales": 92
+   "casos_reales": 93
   },
   "semana_antes": {
    "hora": 3.0,
