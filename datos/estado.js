@@ -2,7 +2,7 @@
 window.VIGIA = {
  "ejemplo": false,
  "version": 1,
- "actualizado": "2026-12-11T07:00",
+ "actualizado": "2026-12-11T07:35",
  "referencia": "San Fernando",
  "nivel": "normal",
  "ocurriendo": false,
@@ -18,14 +18,14 @@ window.VIGIA = {
   "fuente": "INA"
  },
  "medido_hoy": {
-  "hora": "2026-12-11T05:45",
+  "hora": "2026-12-11T06:45",
   "altura": 2.16,
-  "lecturas": 6
+  "lecturas": 7
  },
  "senal_ina": "fuerte",
  "avisos_memoria": null,
  "pron_memoria": {
-  "leido": "2026-12-10T19:35",
+  "leido": "2026-12-11T07:35",
   "manual": true
  },
  "fuentes": {
@@ -38,13 +38,13 @@ window.VIGIA = {
  "ultima_lectura": {
   "Pronóstico SHN": "2026-12-01T11:00",
   "Avisos SHN": "2026-12-01T10:00",
-  "Alturas SHN": "2026-12-11T07:00",
-  "Modelo SHN": "2026-12-11T07:00",
-  "Ríos INA": "2026-12-11T07:00"
+  "Alturas SHN": "2026-12-11T07:35",
+  "Modelo SHN": "2026-12-11T07:35",
+  "Ríos INA": "2026-12-11T07:35"
  },
  "modelo": {
   "inicializado": "2026-12-10T21:00",
-  "horas": 10.0,
+  "horas": 10.6,
   "usado": true,
   "atrasado": false,
   "vigente": true
@@ -72,7 +72,7 @@ window.VIGIA = {
    "evento": "-",
    "compuesto": false,
    "parcial": false,
-   "cola": false,
+   "cola": true,
    "prob": {
     "2.40": 45,
     "2.50": 29,
@@ -96,7 +96,7 @@ window.VIGIA = {
    "pico": 1.64,
    "eff": 1.64,
    "fuente": "modelo",
-   "plazo_h": 39.0,
+   "plazo_h": 38.4,
    "margen": 0.41,
    "etiqueta": null,
    "evento": "-",
@@ -126,7 +126,7 @@ window.VIGIA = {
    "pico": 1.63,
    "eff": 1.63,
    "fuente": "modelo",
-   "plazo_h": 41.0,
+   "plazo_h": 40.4,
    "margen": 0.42,
    "etiqueta": null,
    "evento": "-",
@@ -156,7 +156,7 @@ window.VIGIA = {
    "pico": 1.33,
    "eff": 1.33,
    "fuente": "modelo",
-   "plazo_h": 86.0,
+   "plazo_h": 85.4,
    "margen": 0.51,
    "etiqueta": null,
    "evento": "-",
@@ -562,7 +562,7 @@ window.VIGIA = {
  "bajante": {
   "ref": 0.4,
   "ahora": {
-   "hora": "2026-12-11T05:45",
+   "hora": "2026-12-11T06:45",
    "altura": 2.16,
    "va": "quieta"
   },
