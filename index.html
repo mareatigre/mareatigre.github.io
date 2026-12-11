@@ -555,7 +555,7 @@ function hitosDia(D, real, mod, t0, t1) {
   }
   // Bajamares: las de la pestaña Bajante (hora corregida por lo medido). Si no hay, las del modelo tal cual.
   let bajas = V.bajante && V.bajante.proximas ? V.bajante.proximas.map(b => ({t: sinCero(b.t), h: b.altura, tipo: "B",
-    fuente: b.fuente === "SHN" ? "SHN" : "modelo", t_mod: b.t_mod, rango: b.rango, mas_bajo: b.mas_bajo, n: b.n, bajo_ref: b.bajo_ref}))
+    fuente: b.fuente === "SHN" ? "SHN" : "modelo", t_mod: b.t_mod, sin_corr: b.sin_corr, rango: b.rango, mas_bajo: b.mas_bajo, n: b.n, bajo_ref: b.bajo_ref}))
     : extremosModelo(mod).filter(x => x.tipo === "B");
   // (v25) La pestaña Bajante trae solo las próximas ~5 bajamares: más allá, las del modelo tal cual.
   if (V.bajante && V.bajante.proximas && V.bajante.proximas.length) {
@@ -576,6 +576,7 @@ function tarjetaHito(x, est) {
   const nom = x.tipo === "P" ? "▲ Pleamar" : "▼ Bajamar";
   const tig = x.tipo === "P" || x.fuente !== "medido" ? ` · Tigre ~${horaTigre(hhmm(x.t))}` : "";
   const chip = pasado ? "medida (INA)" : x.fuente === "SHN" ? "pronóstico SHN"
+    : x.sin_corr ? "modelo SHN, hora sin corregir"   // (v29) marea chica: ver bajantes.py v29
     : x.t_mod ? `modelo SHN ${hhmm(x.t_mod)}, hora corregida` : "modelo SHN";
   let pr = "";
   if (x.dia) {
@@ -696,7 +697,7 @@ function panorama(P) {
     <ul class="ley">${ley}</ul>
     ${hayM ? `<div class="dxd">${renglonesMareas(MP)}</div>` : ""}
     <details class="plegable"><summary>Cómo leerlo ›</summary>
-    ${conCorr ? `<p class="chico mut">Las bajamares van con la hora corregida por lo medido (ver Bajante); por eso pueden no caer sobre la curva punteada.</p>` : ""}
+    ${conCorr ? `<p class="chico mut">Las bajamares van con la hora corregida por lo medido (ver Bajante); por eso pueden no caer sobre la curva punteada. Salvo en las mareas chicas: si corregir la hora dejaría la bajamar después de la pleamar siguiente, va con la hora del modelo (sin corregir).</p>` : ""}
     ${hayM ? '<p class="chico mut">Mareas: ▲ pleamar (el agua sube hasta ahí) y ▼ bajamar (baja hasta ahí), con la hora de San Fernando; en Tigre, cerca de 1 h después. En gris, las que ya pasaron (medidas por el INA). Las que vienen salen del pronóstico del SHN o de su modelo; las bajamares, con la hora corregida de la pestaña Bajante.</p>' : ""}
     </details>
   </section>`;

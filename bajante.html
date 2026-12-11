@@ -47,7 +47,8 @@ function fila(b) {
   // (v5) Si la hora sale de la pleamar que ya publicó el SHN, la etiqueta muestra esa pleamar.
   // (26/11, pedido de Fernando) Etiquetas que dicen de dónde sale cada una: "pronóstico SHN", "modelo SHN hh:mm", "pleamar SHN hh:mm".
   const ref = b.ancla ? `pleamar SHN ${hhmm(b.ancla)}${b.ancla.slice(0, 10) !== b.t.slice(0, 10) ? " " + ddmm(b.ancla) : ""}`
-    : !b.t_mod ? "modelo SHN" : `modelo SHN ${hhmm(b.t_mod)}${b.t_mod.slice(0, 10) !== b.t.slice(0, 10) ? " " + ddmm(b.t_mod) : ""}`;
+    : !b.t_mod ? "modelo SHN" : b.sin_corr ? "modelo SHN, hora sin corregir"   // (v29) marea chica: ver bajantes.py v29
+    : `modelo SHN ${hhmm(b.t_mod)}${b.t_mod.slice(0, 10) !== b.t.slice(0, 10) ? " " + ddmm(b.t_mod) : ""}`;
   const fuente = `<span class="chip" style="white-space:nowrap">${b.fuente === "SHN" ? "pronóstico SHN" : ref}</span>`;
   return `<div class="bj${b.bajo_ref ? " bajo" : ""}">
     <span class="h">${hhmm(b.t)}</span><span class="a">${m2b(b.altura)} m</span>
@@ -144,7 +145,7 @@ const notaHora = () => {
   const h = B.experiencia.hora;
   return h.aplicada ? `<p class="chico">⏱️ <b>Hora corregida:</b> el modelo del SHN marca la bajante antes de lo que después se mide.
     Según ${h.n} bajantes, el agua real llega unas ${h.mediana.toFixed(1).replace(".", ",")} h más tarde (${h.mas_tarde} de ${h.n} veces llegó después),
-    así que a las del modelo se les suman ${h.aplicada.toFixed(1).replace(".", ",")} h. “modelo SHN 15:00” es la hora que marcaba el modelo, antes de corregir.
+    así que a las del modelo se les suman ${h.aplicada.toFixed(1).replace(".", ",")} h. “modelo SHN 15:00” es la hora que marcaba el modelo, antes de corregir. Excepción (v29): en las mareas chicas, si sumarle esas horas dejaría la bajante después de la pleamar siguiente, va con la hora del modelo (“hora sin corregir”): ahí no sabemos cuál es la buena.
     Las del “pronóstico SHN” (el boletín oficial de las próximas horas) van tal cual.
     ${B.experiencia.subida && B.experiencia.subida.aplicada ? `Si el SHN ya publicó la pleamar que sigue (“pleamar SHN 21:00”), la hora sale de esa pleamar menos lo que
     tarda en subir el agua: ${B.experiencia.subida.aplicada.toFixed(1).replace(".", ",")} h, medido en ${B.experiencia.subida.n} mareas (sube más rápido de lo que baja).` : ""}
