@@ -128,6 +128,13 @@ window.ONDA_ACTIVA = (() => { try {
 .ahora-c .grande .v{font-size:15px;font-weight:600;color:var(--ink2)}
 .ahora-c .det{font-size:13px;color:var(--mut);margin-bottom:10px}
 .ahora-c .det2{font-size:14px;margin:0 0 10px}
+/* (v26c, 11/12, Fernando: las alturas de las tarjetas competían con la altura actual) Dentro de "Ahora", la altura de
+   cada marea va más chica, menos gruesa y en gris oscuro: la protagonista es la altura medida (38 px). La tarjeta en curso
+   se sigue distinguiendo por el borde, el fondo y la etiqueta "en curso", no por el tamaño del número. */
+.ahora-c .hito .al,.ahora-c .hito.actual .al{font-size:18px;font-weight:700;color:var(--ink2)}
+.ahora-c .grande .h{font-size:42px}
+/* (v26c) Que las dos tarjetas entren lado a lado también a 360 px (con 150 px de mínimo quedaban una abajo de la otra). */
+.ahora-c .hitos{grid-template-columns:repeat(auto-fill,minmax(135px,1fr))}
 .dia .baj{font-size:12.5px;color:var(--baj);margin-top:5px;padding-top:5px;border-top:1px solid var(--line);white-space:nowrap}
 .dia .baj b{font-weight:700} .dia .baj .bh{display:block;font-size:11px;opacity:.9}
 </style>
