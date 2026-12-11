@@ -2,7 +2,7 @@
 window.VIGIA = {
  "ejemplo": false,
  "version": 1,
- "actualizado": "2026-12-11T06:00",
+ "actualizado": "2026-12-11T07:00",
  "referencia": "San Fernando",
  "nivel": "normal",
  "ocurriendo": false,
@@ -11,11 +11,16 @@ window.VIGIA = {
   "aviso": 2.5,
   "alerta": 2.9
  },
- "ultima_real": null,
+ "ultima_real": {
+  "hora": "2026-12-11T05:45",
+  "altura": 2.16,
+  "fresco": true,
+  "fuente": "INA"
+ },
  "medido_hoy": {
-  "hora": "2026-12-11T04:45",
-  "altura": 2.14,
-  "lecturas": 5
+  "hora": "2026-12-11T05:45",
+  "altura": 2.16,
+  "lecturas": 6
  },
  "senal_ina": "fuerte",
  "avisos_memoria": null,
@@ -26,20 +31,20 @@ window.VIGIA = {
  "fuentes": {
   "Pronóstico SHN": false,
   "Avisos SHN": false,
-  "Alturas SHN": false,
+  "Alturas SHN": true,
   "Modelo SHN": true,
   "Ríos INA": true
  },
  "ultima_lectura": {
   "Pronóstico SHN": "2026-12-01T11:00",
   "Avisos SHN": "2026-12-01T10:00",
-  "Alturas SHN": "2026-12-11T05:00",
-  "Modelo SHN": "2026-12-11T06:00",
-  "Ríos INA": "2026-12-11T06:00"
+  "Alturas SHN": "2026-12-11T07:00",
+  "Modelo SHN": "2026-12-11T07:00",
+  "Ríos INA": "2026-12-11T07:00"
  },
  "modelo": {
   "inicializado": "2026-12-10T21:00",
-  "horas": 9.0,
+  "horas": 10.0,
   "usado": true,
   "atrasado": false,
   "vigente": true
@@ -61,7 +66,7 @@ window.VIGIA = {
    "pico": 2.37,
    "eff": 2.37,
    "fuente": "modelo",
-   "plazo_h": 1.0,
+   "plazo_h": 0.0,
    "margen": 0.23,
    "etiqueta": null,
    "evento": "-",
@@ -91,7 +96,7 @@ window.VIGIA = {
    "pico": 1.64,
    "eff": 1.64,
    "fuente": "modelo",
-   "plazo_h": 40.0,
+   "plazo_h": 39.0,
    "margen": 0.41,
    "etiqueta": null,
    "evento": "-",
@@ -121,7 +126,7 @@ window.VIGIA = {
    "pico": 1.63,
    "eff": 1.63,
    "fuente": "modelo",
-   "plazo_h": 42.0,
+   "plazo_h": 41.0,
    "margen": 0.42,
    "etiqueta": null,
    "evento": "-",
@@ -151,7 +156,7 @@ window.VIGIA = {
    "pico": 1.33,
    "eff": 1.33,
    "fuente": "modelo",
-   "plazo_h": 87.0,
+   "plazo_h": 86.0,
    "margen": 0.51,
    "etiqueta": null,
    "evento": "-",
@@ -557,9 +562,9 @@ window.VIGIA = {
  "bajante": {
   "ref": 0.4,
   "ahora": {
-   "hora": "2026-12-11T04:45",
-   "altura": 2.14,
-   "va": "subiendo"
+   "hora": "2026-12-11T05:45",
+   "altura": 2.16,
+   "va": "quieta"
   },
   "medidas_hoy": [],
   "proximas": [
