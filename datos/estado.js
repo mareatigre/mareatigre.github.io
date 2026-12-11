@@ -2,7 +2,7 @@
 window.VIGIA = {
  "ejemplo": false,
  "version": 1,
- "actualizado": "2026-12-11T04:00",
+ "actualizado": "2026-12-11T05:00",
  "referencia": "San Fernando",
  "nivel": "normal",
  "ocurriendo": false,
@@ -34,13 +34,13 @@ window.VIGIA = {
  "ultima_lectura": {
   "Pronóstico SHN": "2026-12-01T11:00",
   "Avisos SHN": "2026-12-01T10:00",
-  "Alturas SHN": "2026-12-11T04:00",
-  "Modelo SHN": "2026-12-11T04:00",
-  "Ríos INA": "2026-12-11T04:00"
+  "Alturas SHN": "2026-12-11T05:00",
+  "Modelo SHN": "2026-12-11T05:00",
+  "Ríos INA": "2026-12-11T05:00"
  },
  "modelo": {
   "inicializado": "2026-12-10T21:00",
-  "horas": 7.0,
+  "horas": 8.0,
   "usado": true,
   "atrasado": false,
   "vigente": true
@@ -62,7 +62,7 @@ window.VIGIA = {
    "pico": 2.37,
    "eff": 2.37,
    "fuente": "modelo",
-   "plazo_h": 3.0,
+   "plazo_h": 2.0,
    "margen": 0.23,
    "etiqueta": null,
    "evento": "-",
@@ -92,7 +92,7 @@ window.VIGIA = {
    "pico": 1.64,
    "eff": 1.64,
    "fuente": "modelo",
-   "plazo_h": 42.0,
+   "plazo_h": 41.0,
    "margen": 0.41,
    "etiqueta": null,
    "evento": "-",
@@ -122,7 +122,7 @@ window.VIGIA = {
    "pico": 1.63,
    "eff": 1.63,
    "fuente": "modelo",
-   "plazo_h": 44.0,
+   "plazo_h": 43.0,
    "margen": 0.42,
    "etiqueta": null,
    "evento": "-",
@@ -152,7 +152,7 @@ window.VIGIA = {
    "pico": 1.33,
    "eff": 1.33,
    "fuente": "modelo",
-   "plazo_h": 89.0,
+   "plazo_h": 88.0,
    "margen": 0.51,
    "etiqueta": null,
    "evento": "-",
