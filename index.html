@@ -587,6 +587,10 @@ function hitosDia(D, real, mod, t0, t1) {
   return medidos.concat(pleas, bajas).sort((a, b) => tMs(a.t) - tMs(b.t));
 }
 
+// (v30c, 12/12) % mínimo para mostrar la chance de pasar 2,50 / 2,90 en las tarjetas de pleamar (ver tarjetaHito).
+// Criterio de Fernando (5 % = 1 de cada 20), sin calibrar: si calibrar_vigia.py muestra que los % bajos se quedan
+// cortos, bajarlo. Cambiarlo acá.
+const PCT_MIN_TARJETA = 5;
 // (v23) est = "pasado" | "actual" | "proximo" (lo decide panorama()).
 function tarjetaHito(x, est) {
   const pasado = x.fuente === "medido";
@@ -597,7 +601,9 @@ function tarjetaHito(x, est) {
     : x.t_mod ? `modelo SHN ${hhmm(x.t_mod)}, hora corregida` : "modelo SHN";
   let pr = "";
   if (x.dia) {
-    const us = [V.umbrales.aviso, V.umbrales.alerta].filter(u => prob(x.dia, u) != null);
+    // (v30c, 12/12, criterio de Fernando, sin datos detrás) Solo los % que llegan a PCT_MIN_TARJETA: un "menos de 1 %"
+    // ocupaba lugar sin decir nada. Es solo lo que se MUESTRA en esta tarjeta: colores, avisos y el cartel de arriba no cambian.
+    const us = [V.umbrales.aviso, V.umbrales.alerta].filter(u => prob(x.dia, u) != null && prob(x.dia, u) >= PCT_MIN_TARJETA);
     pr = us.map(u => `<b>${pct(prob(x.dia, u))}</b> de pasar ${m2(u)}`).join("<br>");
   } else if (x.tipo === "P" && !pasado) pr = `<span class="mut">Sin %: no es la más alta del día</span>`;
   // (v30b) Bajamar del SHN con el rango de la de Bajante que reemplazó: se dice que es lo que dejó el MODELO.
