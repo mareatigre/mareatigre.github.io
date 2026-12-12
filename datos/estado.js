@@ -2,7 +2,7 @@
 window.VIGIA = {
  "ejemplo": false,
  "version": 1,
- "actualizado": "2026-12-12T01:00",
+ "actualizado": "2026-12-12T02:00",
  "referencia": "San Fernando",
  "nivel": "normal",
  "ocurriendo": false,
@@ -34,13 +34,13 @@ window.VIGIA = {
  "ultima_lectura": {
   "Pronóstico SHN": "2026-12-01T11:00",
   "Avisos SHN": "2026-12-01T10:00",
-  "Alturas SHN": "2026-12-12T01:00",
-  "Modelo SHN": "2026-12-12T01:00",
-  "Ríos INA": "2026-12-12T01:00"
+  "Alturas SHN": "2026-12-12T02:00",
+  "Modelo SHN": "2026-12-12T02:00",
+  "Ríos INA": "2026-12-12T02:00"
  },
  "modelo": {
   "inicializado": "2026-12-11T15:00",
-  "horas": 10.0,
+  "horas": 11.0,
   "usado": true,
   "atrasado": false,
   "vigente": true
@@ -58,30 +58,30 @@ window.VIGIA = {
  "dias": [
   {
    "fecha": "2026-12-12",
-   "hora": "00:00",
-   "pico": 1.51,
-   "eff": 1.51,
+   "hora": "21:00",
+   "pico": 1.46,
+   "eff": 1.46,
    "fuente": "modelo",
-   "plazo_h": 0.0,
-   "margen": 0.22,
+   "plazo_h": 19.0,
+   "margen": 0.37,
    "etiqueta": null,
    "evento": "-",
    "compuesto": false,
    "parcial": false,
-   "cola": true,
+   "cola": false,
    "prob": {
-    "2.40": 0,
+    "2.40": 1,
     "2.50": 0,
     "2.90": 0
    },
    "rango": [
-    1.22,
-    1.8
+    0.99,
+    1.93
    ],
    "ina": {
-    "pico": 1.81,
-    "hora": "2026-12-11T23:00",
-    "alto": 2.21,
+    "pico": 1.9,
+    "hora": "2026-12-13T00:00",
+    "alto": 2.3,
     "borde": false
    },
    "fuera_exp": false
@@ -92,7 +92,7 @@ window.VIGIA = {
    "pico": 1.48,
    "eff": 1.48,
    "fuente": "modelo",
-   "plazo_h": 23.0,
+   "plazo_h": 22.0,
    "margen": 0.37,
    "etiqueta": null,
    "evento": "-",
@@ -122,7 +122,7 @@ window.VIGIA = {
    "pico": 1.44,
    "eff": 1.44,
    "fuente": "modelo",
-   "plazo_h": 69.0,
+   "plazo_h": 68.0,
    "margen": 0.46,
    "etiqueta": null,
    "evento": "-",
@@ -152,7 +152,7 @@ window.VIGIA = {
    "pico": 1.44,
    "eff": 1.44,
    "fuente": "modelo",
-   "plazo_h": 80.0,
+   "plazo_h": 79.0,
    "margen": 0.49,
    "etiqueta": null,
    "evento": "-",
