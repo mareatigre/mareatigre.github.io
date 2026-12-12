@@ -137,6 +137,8 @@ window.ONDA_ACTIVA = (() => { try {
 .ahora-c .hitos{grid-template-columns:repeat(auto-fill,minmax(135px,1fr))}
 .dia .baj{font-size:12.5px;color:var(--baj);margin-top:5px;padding-top:5px;border-top:1px solid var(--line);white-space:nowrap}
 .dia .baj b{font-weight:700} .dia .baj .bh{display:block;font-size:11px;opacity:.9}
+/* (v30) El rango probable baja de renglón solo si no entra (a 360 px no entra). */
+.dia .baj .bp{white-space:normal}
 </style>
 </head><body><main id="app"></main>
 <script>
@@ -231,7 +233,10 @@ function tarjetaDia(d, MP) {
   // renglones de mareas (pestaña Bajante: hora corregida; más allá, el modelo tal cual). Sin bajamar ese día: nada.
   const bs = ((MP || {})[d.fecha] || []).filter(x => x.tipo === "B");
   const bmin = bs.length ? bs.reduce((a, x) => x.h < a.h ? x : a) : null;
-  const baj = bmin ? `<div class="baj" title="bajante más baja del día">▼ <b>${m2s(bmin.h)}</b><span class="bh">${hhmm(bmin.t)} h</span></div>` : "";
+  // (v30, 12/12, Fernando: el 0,45 del domingo asustaba) Abajo, el rango probable de esa bajamar (8 de cada 10 veces), el
+  // MISMO de la pestaña Bajante (sale de lo medido). Solo si la bajamar viene de Bajante; las de más adelante no lo tienen.
+  const bjr = bmin && bmin.rango ? `<span class="bh bp">probable <span style="white-space:nowrap">${m2s(bmin.rango[0])}–${m2s(bmin.rango[1])}</span></span>` : "";
+  const baj = bmin ? `<div class="baj" title="bajante más baja del día">▼ <b>${m2s(bmin.h)}</b><span class="bh">${hhmm(bmin.t)} h</span>${bjr}</div>` : "";
   const md = V.medido_hoy, hoy = nomDia(d.fecha) === "Hoy";
   let alt = m2s(d.eff), hs = `${d.hora} h${d.parcial ? " *" : ""}`, nv = nivelDia(d), rg = V.escalera, cls = "", luego = "";
   if (hoy && md && (d.cola || md.altura >= d.eff)) {
@@ -243,6 +248,16 @@ function tarjetaDia(d, MP) {
     nv = ORD_N.indexOf(na) > ORD_N.indexOf(nd) ? na : nd;
   } else if (d.cola) {
     alt = "—"; hs = "bajando"; rg = false; nv = "normal";
+    // (v30, 12/12) Un día "cola" arranca bajando (su máximo es la primera hora: la pleamar de la noche anterior), pero
+    // puede tener OTRA pleamar más tarde (13/12: 00:00 1,52 bajando y 23:00 1,23). Se muestra la más alta de esas, la misma
+    // de los renglones de mareas. Es del modelo y el Vigía no le calculó chances: color solo por altura, con los umbrales
+    // de siempre (2,40 atención → amarillo; 2,50 / 2,90 → los de aviso/alerta).
+    const ps = ((MP || {})[d.fecha] || []).filter(x => x.tipo === "P" && x.fuente !== "medido" && tMs(x.t) > tMs(d.fecha + "T" + d.hora) + 36e5);
+    const pm = ps.length ? ps.reduce((a, x) => x.h > a.h ? x : a) : null;
+    if (pm) {
+      alt = m2s(pm.h); hs = `${hhmm(pm.t)} h`;
+      nv = pm.h >= V.umbrales.compuesto ? (nivelAltura(pm.h) === "normal" ? "posible" : nivelAltura(pm.h)) : "normal";
+    }
   }
   // (29/11) Fuera de lo medido: sin rango; debajo, lo que da el INA para esa pleamar.
   const fx = fueraExp(d) && !cls && !d.cola;
@@ -312,7 +327,7 @@ function tiraDias() {
     V.senal_ina ? '<p class="chico mut">Los ríos vienen crecidos (dato del INA): por eso desde 2,40 m ya se considera aviso.</p>' : ""].join("");
   return `<div class="dias">${DS.map(d => tarjetaDia(d, MP)).join("")}</div>${notasRegla}
     <details class="plegable"><summary>Qué significa cada color ›</summary>${leyenda()}
-    ${hayB ? '<p class="chico mut">▼ abajo de cada día: la bajante más baja, con la hora de San Fernando (en Tigre, ~1 h después). Sale de la pestaña Bajante (hora corregida por lo medido); más adelante, del modelo del SHN tal cual. La altura no está corregida: en lo medido, el agua casi siempre quedó algo <b>más alta</b> que lo previsto.</p>' : ""}
+    ${hayB ? '<p class="chico mut">▼ abajo de cada día: la bajante más baja, con la hora de San Fernando (en Tigre, ~1 h después). Sale de la pestaña Bajante (hora corregida por lo medido); más adelante, del modelo del SHN tal cual. La altura es la del modelo, sin corregir; \u201cprobable\u201d es dónde quedó el agua 8 de cada 10 veces en casos parecidos (casi siempre algo <b>más alta</b> que el modelo).</p>' : ""}
     ${V.escalera ? '<p class="chico mut">Debajo de cada altura: el rango probable.</p>' : ""}
     ${DS.some(d => d.parcial) ? '<p class="chico mut">* Día incompleto: el pronóstico no llega a cubrirlo entero.</p>' : ""}
     ${DS.some(d => tapado(d) && !d.cola) ? '<p class="chico mut">↗: el pico del modelo de ese día es el mismo que el SHN pone en el día de al lado (manda el SHN).</p>' : ""}
@@ -682,7 +697,9 @@ function panorama(P) {
   const mismaQueAhora = ultReal && hasta && sinCero(ultReal.hora) === sinCero(hasta);
   const sub = [!hasta ? "sin lo medido del INA" : mismaQueAhora && atraso <= 3 ? ""
       : `medido hasta ${diaHoraP(hasta)}${atraso > 3 ? ` <b>(atrasado ${Math.floor(atraso)} h)</b>` : ""}`,
-    D.modelo ? `modelo del SHN de ${diaHoraP(D.modelo.inicializado)}` : "sin curva del modelo"].filter(Boolean).join(" · ");
+    D.modelo ? `modelo del SHN de ${diaHoraP(D.modelo.inicializado)}` : "sin curva del modelo",
+    // (v30, 12/12) Sin esto no se entendía por qué una bajamar de los renglones no aparecía en el gráfico.
+    `gráfico: próximas ${PANO_DESPUES_H} h (lo que sigue, en los renglones)`].filter(Boolean).join(" · ");
   const mues = (tr, txt) => `<li><svg width="26" height="10">${tr}</svg>${txt}</li>`;
   const ley = [real.length > 1 ? mues(`<line x1="0" x2="26" y1="5" y2="5" stroke="var(--agua)" stroke-width="2.6"/>`, "medido (INA)") : "",
     modV.length > 1 ? mues(`<line x1="0" x2="26" y1="5" y2="5" stroke="var(--agua)" stroke-width="1.6" stroke-dasharray="2 3"/>`, "modelo del SHN") : "",
