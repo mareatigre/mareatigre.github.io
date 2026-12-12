@@ -137,8 +137,6 @@ window.ONDA_ACTIVA = (() => { try {
 .ahora-c .hitos{grid-template-columns:repeat(auto-fill,minmax(135px,1fr))}
 .dia .baj{font-size:12.5px;color:var(--baj);margin-top:5px;padding-top:5px;border-top:1px solid var(--line);white-space:nowrap}
 .dia .baj b{font-weight:700} .dia .baj .bh{display:block;font-size:11px;opacity:.9}
-/* (v30) El rango probable baja de renglón solo si no entra (a 360 px no entra). */
-.dia .baj .bp{white-space:normal}
 </style>
 </head><body><main id="app"></main>
 <script>
@@ -233,10 +231,8 @@ function tarjetaDia(d, MP) {
   // renglones de mareas (pestaña Bajante: hora corregida; más allá, el modelo tal cual). Sin bajamar ese día: nada.
   const bs = ((MP || {})[d.fecha] || []).filter(x => x.tipo === "B");
   const bmin = bs.length ? bs.reduce((a, x) => x.h < a.h ? x : a) : null;
-  // (v30, 12/12, Fernando: el 0,45 del domingo asustaba) Abajo, el rango probable de esa bajamar (8 de cada 10 veces), el
-  // MISMO de la pestaña Bajante (sale de lo medido). Solo si la bajamar viene de Bajante; las de más adelante no lo tienen.
-  const bjr = bmin && bmin.rango ? `<span class="bh bp">probable <span style="white-space:nowrap">${m2s(bmin.rango[0])}–${m2s(bmin.rango[1])}</span></span>` : "";
-  const baj = bmin ? `<div class="baj" title="bajante más baja del día">▼ <b>${m2s(bmin.h)}</b><span class="bh">${hhmm(bmin.t)} h</span>${bjr}</div>` : "";
+  // (v30b, 12/12, Fernando) El rango probable NO va acá (en la v30 iba): va en la tarjeta de la marea en curso.
+  const baj = bmin ? `<div class="baj" title="bajante más baja del día">▼ <b>${m2s(bmin.h)}</b><span class="bh">${hhmm(bmin.t)} h</span></div>` : "";
   const md = V.medido_hoy, hoy = nomDia(d.fecha) === "Hoy";
   let alt = m2s(d.eff), hs = `${d.hora} h${d.parcial ? " *" : ""}`, nv = nivelDia(d), rg = V.escalera, cls = "", luego = "";
   if (hoy && md && (d.cola || md.altura >= d.eff)) {
@@ -327,7 +323,7 @@ function tiraDias() {
     V.senal_ina ? '<p class="chico mut">Los ríos vienen crecidos (dato del INA): por eso desde 2,40 m ya se considera aviso.</p>' : ""].join("");
   return `<div class="dias">${DS.map(d => tarjetaDia(d, MP)).join("")}</div>${notasRegla}
     <details class="plegable"><summary>Qué significa cada color ›</summary>${leyenda()}
-    ${hayB ? '<p class="chico mut">▼ abajo de cada día: la bajante más baja, con la hora de San Fernando (en Tigre, ~1 h después). Sale de la pestaña Bajante (hora corregida por lo medido); más adelante, del modelo del SHN tal cual. La altura es la del modelo, sin corregir; \u201cprobable\u201d es dónde quedó el agua 8 de cada 10 veces en casos parecidos (casi siempre algo <b>más alta</b> que el modelo).</p>' : ""}
+    ${hayB ? '<p class="chico mut">▼ abajo de cada día: la bajante más baja, con la hora de San Fernando (en Tigre, ~1 h después). Sale de la pestaña Bajante (hora corregida por lo medido); más adelante, del modelo del SHN tal cual. La altura no está corregida: en lo medido, el agua casi siempre quedó algo <b>más alta</b> que lo previsto.</p>' : ""}
     ${V.escalera ? '<p class="chico mut">Debajo de cada altura: el rango probable.</p>' : ""}
     ${DS.some(d => d.parcial) ? '<p class="chico mut">* Día incompleto: el pronóstico no llega a cubrirlo entero.</p>' : ""}
     ${DS.some(d => tapado(d) && !d.cola) ? '<p class="chico mut">↗: el pico del modelo de ese día es el mismo que el SHN pone en el día de al lado (manda el SHN).</p>' : ""}
@@ -578,6 +574,12 @@ function hitosDia(D, real, mod, t0, t1) {
     bajas = bajas.concat(extremosModelo(mod).filter(x => x.tipo === "B" && tMs(x.t) > ultB + MISMO_PICO_H * 36e5));
   }
   for (const s of shn.filter(x => x.tipo === "B")) {
+    // (v30b, 12/12, Fernando) La bajamar del SHN reemplaza a la de Bajante (12/12: SHN 17:30 0,80 en vez de modelo 18:00
+    // 0,73). El rango de Bajante (dónde quedó el agua 8 de cada 10 veces, según lo que daba el MODELO) no se pierde: se
+    // guarda como `mod` para mostrarlo en la tarjeta, aclarando que sale del modelo. Se toma la más cercana en hora.
+    const rep = bajas.filter(x => x.rango && Math.abs(tMs(x.t) - tMs(s.t)) <= MISMO_PICO_H * 36e5)
+      .sort((a, b) => Math.abs(tMs(a.t) - tMs(s.t)) - Math.abs(tMs(b.t) - tMs(s.t)))[0];
+    if (rep) s.mod = {h: rep.h, rango: rep.rango, mas_bajo: rep.mas_bajo, n: rep.n};
     bajas = bajas.filter(x => Math.abs(tMs(x.t) - tMs(s.t)) > MISMO_PICO_H * 36e5);
     bajas.push(s);
   }
@@ -598,6 +600,9 @@ function tarjetaHito(x, est) {
     const us = [V.umbrales.aviso, V.umbrales.alerta].filter(u => prob(x.dia, u) != null);
     pr = us.map(u => `<b>${pct(prob(x.dia, u))}</b> de pasar ${m2(u)}`).join("<br>");
   } else if (x.tipo === "P" && !pasado) pr = `<span class="mut">Sin %: no es la más alta del día</span>`;
+  // (v30b) Bajamar del SHN con el rango de la de Bajante que reemplazó: se dice que es lo que dejó el MODELO.
+  if (x.mod && !pasado) pr = `Con el modelo (${m2(x.mod.h)}), 8 de cada 10 veces quedó entre <b>${m2s(x.mod.rango[0])} y ${m2(x.mod.rango[1])}</b>`
+    + (x.mod.mas_bajo != null ? `<br>lo más bajo visto: ${m2(x.mod.mas_bajo)}${x.mod.n < 15 ? " (pocos casos)" : ""}` : "");
   if (x.rango) pr = `8 de cada 10 veces: entre <b>${m2s(x.rango[0])} y ${m2(x.rango[1])}</b>`
     + (x.mas_bajo != null ? `<br>lo más bajo visto: ${m2(x.mas_bajo)}${x.n < 15 ? " (pocos casos)" : ""}` : "");
   const nv = !pasado && x.tipo === "P" ? nivelAltura(x.h) : "normal";
