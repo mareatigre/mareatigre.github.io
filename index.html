@@ -2,9 +2,9 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vigía de Marea · Tigre</title>
-<!-- ?v=19f: versión de estilo.css y comun.js. Cambiarla en las 4 páginas cada vez que cambie alguno de los dos
+<!-- ?v=31: versión de estilo.css y comun.js. Cambiarla en las 4 páginas cada vez que cambie alguno de los dos
      (si no, el navegador puede usar uno guardado viejo con el HTML nuevo y la página queda en blanco, 30/11). -->
-<link rel="stylesheet" href="estilo.css?v=19f">
+<link rel="stylesheet" href="estilo.css?v=31">
 <!-- (v18h, 02/12) App instalable: manifiesto, íconos y un service worker MÍNIMO (sin caché, ver sw.js). -->
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#123047">
@@ -15,7 +15,7 @@
 <script src="datos/ejemplos.js"></script>
 <script src="datos/onda.js"></script>  <!-- (v18) alturas leídas del SHN por el buzón; si no está, la página sigue igual. (v19f) antes de comun.js -->
 <script src="datos/dia.js"></script>   <!-- (v20) Panorama del día: medido (INA) + modelo + boletín, lo arma dia.py; si no está, no se muestra -->
-<script src="comun.js?v=19f"></script>
+<script src="comun.js?v=31"></script>
 <script>
 // (v18d, 02/12, pedido de Fernando) Durante una sudestada OFICIAL (aviso o alerta del SHN con alturas previstas por
 // estación), la portada abre directamente "La onda": desde VENTANA_ANTES_H antes de la primera hora prevista (La Plata)
@@ -255,6 +255,7 @@ function tarjetaDia(d, MP) {
       nv = pm.h >= V.umbrales.compuesto ? (nivelAltura(pm.h) === "normal" ? "posible" : nivelAltura(pm.h)) : "normal";
     }
   }
+  if (!cls && !d.cola && subeAlCorte(d)) hs = `${d.hora} h *<br>y sigue subiendo`;     // (v31) ver subeAlCorte
   // (29/11) Fuera de lo medido: sin rango; debajo, lo que da el INA para esa pleamar.
   const fx = fueraExp(d) && !cls && !d.cola;
   if (fx) { rg = false; alt = m2s(d.pico); }      // (30/11) el modelo tal cual, sin el ajuste por río
@@ -295,6 +296,15 @@ function mareasPorDia() {
 // (v25c, Fernando) Recuadrada, la marea EN CURSO: la misma regla que el Panorama (la primera prevista que no pasó, con la
 // hora de ahora; sigue en curso hasta EN_CURSO_H después de su hora).
 const EN_CURSO_H = 1;
+// (v31, 14/12) Último día del modelo cuando la curva TERMINA subiendo (14/12: vie 03:00 1,20, y ahí se corta). Ese 1,20 no es
+// una pleamar: es donde se acaba el dato. Día por día lo mostraba como pico y los renglones decían "sin pronóstico aún".
+// Ahora los dos dicen lo mismo: "03:00 1,20 y sigue subiendo". null si no es el caso (o sin dia.js).
+function subeAlCorte(d) {
+  const M = window.DIA && window.DIA.modelo && window.DIA.modelo.puntos;
+  if (EJ || !M || M.length < 2 || !d.parcial || d.fuente !== "modelo") return null;
+  const [tu, hu] = M[M.length - 1], hp = M[M.length - 2][1];
+  return sinCero(tu) === d.fecha + "T" + d.hora && hu > hp ? {t: tu, h: hu} : null;
+}
 function renglonesMareas(MP) {
   const ya = Date.now(), todas = V.dias.flatMap(d => MP[d.fecha] || []);
   const act = todas.find(x => x.fuente !== "medido" && tMs(x.t) >= ya - EN_CURSO_H * 36e5);
@@ -302,9 +312,12 @@ function renglonesMareas(MP) {
     const xs = MP[d.fecha] || [];
     const cel = xs.length ? xs.map(x => `<span class="m ${x.tipo === "P" ? "sube" : "baja"}${x.fuente === "medido" || (x.fuente !== "medido" && tMs(x.t) < ya - EN_CURSO_H * 36e5) ? " ya" : ""}${x === act ? " act" : ""}"${x === act ? ' title="en curso: el agua va hacia acá"' : ""}>`
       + `<i>${x.tipo === "P" ? "▲" : "▼"}</i>${hhmm(x.t)}<b>${m2s(x.h)}</b></span>`).join("")
-      : `<span class="mut">sin pronóstico aún</span>`;
+      : "";
+    // (v31) Día que termina con la curva subiendo: se dice, igual que en Día por día.
+    const sc = subeAlCorte(d), fin = sc ? `<span class="m sube"><i>▲</i>${hhmm(sc.t)}<b>${m2s(sc.h)}</b> y sigue subiendo (ahí termina el modelo)</span>` : "";
+    const todo = cel + fin || `<span class="mut">sin pronóstico aún</span>`;
     const nd = nomDia(d.fecha) === "Hoy" ? "Hoy" : new Date(d.fecha + "T12:00").toLocaleDateString("es-AR", {weekday: "short"}).replace(".", "");
-    return `<div class="fm"><span class="dn">${nd[0].toUpperCase() + nd.slice(1, 3)}</span><span class="ms">${cel}</span></div>`;
+    return `<div class="fm"><span class="dn">${nd[0].toUpperCase() + nd.slice(1, 3)}</span><span class="ms">${todo}</span></div>`;
   });
   return `<div class="mareas"><div class="mt">Mareas <span class="mut">· ▲ sube hasta · ▼ baja hasta · <span class="encuadro">recuadro</span>: hacia dónde va ahora · hora de San Fernando</span></div>${filas.join("")}</div>`;
 }
@@ -560,8 +573,12 @@ function hitosDia(D, real, mod, t0, t1) {
   }
   pleas = pleas.filter(futuro);
   // La chance (estado.js) sale del pico más alto de cada día: se le pega a la pleamar que cae a menos de 3 h.
+  // (v31, 14/12) El día MÁS CERCANO en hora y que no esté tapado por el SHN. Antes era el primero a menos de 3 h: el 14/12
+  // la pleamar del SHN de mar 00:00 (1,64 en Día por día) se pegaba al pico del MODELO de hoy 23:00 (1,39, el mismo que
+  // el SHN ya cubre): los renglones decían "Hoy ▲23:00 1,39" con rombo de "pronóstico oficial" y a Mar le faltaba la pleamar.
   for (const p of pleas) {
-    const d = V.dias.find(d => !d.cola && Math.abs(tMs(d.fecha + "T" + d.hora) - tMs(p.t)) <= 3 * 36e5);
+    const d = V.dias.filter(d => !d.cola && !tapado(d) && Math.abs(tMs(d.fecha + "T" + d.hora) - tMs(p.t)) <= 3 * 36e5)
+      .sort((a, b) => Math.abs(tMs(a.fecha + "T" + a.hora) - tMs(p.t)) - Math.abs(tMs(b.fecha + "T" + b.hora) - tMs(p.t)))[0];
     if (d) { p.dia = d; p.h = d.eff; p.t = d.fecha + "T" + d.hora; }
   }
   // Bajamares: las de la pestaña Bajante (hora corregida por lo medido). Si no hay, las del modelo tal cual.

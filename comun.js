@@ -126,6 +126,27 @@ function nivelDia(d) {
   const e = d.etiqueta || "normal";
   return e === "alerta" && d.eff < V.umbrales.alerta ? "aviso" : e;
 }
+// (v31, 14/12, lo vio Fernando) "cola" revisada con la curva del modelo. El servidor marca `cola` cuando el máximo de un
+// día cae en la PRIMERA hora de su ventana (00:00 en los días que vienen), suponiendo que el agua viene bajando de la
+// pleamar de la noche anterior. Pero si la pleamar cae justo a las 00:00 esa regla se equivoca: el 14/12 el modelo daba
+// mar 23:00 1,74 → MIÉ 00:00 1,76 → 01:00 1,71, una pleamar de verdad, y Día por día decía "— bajando" mientras los
+// renglones de mareas decían ▲00:00 1,76 (y el 3 % de pasar 2,50 de ese día no contaba en ningún lado).
+// Regla (sin números nuevos): con la curva del modelo (datos/dia.js), si la hora ANTERIOR es más baja y la siguiente no
+// es más alta, ese máximo es una pleamar: deja de ser cola. Solo si es la MISMA curva que usó el servidor (la altura del
+// día coincide con la curva a ±2 cm, redondeo) y tiene las horas de antes y de después; si no, se respeta al servidor.
+// Va acá, antes de las reglas de nivel, porque la de abajo (25/11) baja de "posible" a normal si todos los días en
+// posible son cola: con la regla vieja, una pleamar de 2,60 a las 00:00 podía dejar la página en verde.
+(() => {
+  const M = !EJ && window.DIA && window.DIA.modelo && window.DIA.modelo.puntos;
+  if (!M || !M.length) return;
+  const c = new Map(M.map(([t, h]) => [+new Date(t), h]));
+  for (const d of V.dias) {
+    if (!d.cola) continue;
+    const t = +new Date(d.fecha + "T" + d.hora), a = c.get(t), antes = c.get(t - 36e5), despues = c.get(t + 36e5);
+    if (a == null || antes == null || despues == null || Math.abs(a - d.pico) > 0.02) continue;
+    if (antes < a && despues <= a) { d.cola = false; d.cola_revisada = true; }
+  }
+})();
 // Lo mismo para el nivel general (25/11: también cuando la alerta sale de lo MEDIDO). Queda en rojo solo si algún día
 // previsto llega a 2,90 m o si lo medido ahora llega a 2,90 m. Única excepción: alerta sin días en alerta y sin el agua
 // alta ahora (p. ej. un aviso del SHN que no cae en ningún día): no sabemos la altura, se respeta.
