@@ -2,7 +2,7 @@
 window.VIGIA = {
  "ejemplo": false,
  "version": 1,
- "actualizado": "2026-12-15T07:35",
+ "actualizado": "2026-12-15T08:00",
  "referencia": "San Fernando",
  "nivel": "normal",
  "ocurriendo": false,
@@ -12,8 +12,8 @@ window.VIGIA = {
   "alerta": 2.9
  },
  "ultima_real": {
-  "hora": "2026-12-15T05:45",
-  "altura": 1.14,
+  "hora": "2026-12-15T06:45",
+  "altura": 1.04,
   "fresco": true,
   "fuente": "INA"
  },
@@ -38,13 +38,13 @@ window.VIGIA = {
  "ultima_lectura": {
   "Pronóstico SHN": "2026-12-01T11:00",
   "Avisos SHN": "2026-12-01T10:00",
-  "Alturas SHN": "2026-12-15T07:35",
-  "Modelo SHN": "2026-12-15T07:35",
-  "Ríos INA": "2026-12-15T07:35"
+  "Alturas SHN": "2026-12-15T08:00",
+  "Modelo SHN": "2026-12-15T08:00",
+  "Ríos INA": "2026-12-15T08:00"
  },
  "modelo": {
   "inicializado": "2026-12-14T21:00",
-  "horas": 10.6,
+  "horas": 11.0,
   "usado": true,
   "atrasado": false,
   "vigente": true
@@ -66,8 +66,8 @@ window.VIGIA = {
    "pico": 1.4,
    "eff": 1.4,
    "fuente": "SHN",
-   "plazo_h": 3.4,
-   "margen": 0.18,
+   "plazo_h": 3.0,
+   "margen": 0.17,
    "etiqueta": null,
    "evento": "-",
    "compuesto": false,
@@ -79,8 +79,8 @@ window.VIGIA = {
     "2.90": 0
    },
    "rango": [
-    1.17,
-    1.63
+    1.18,
+    1.62
    ],
    "ina": {
     "pico": 1.33,
@@ -96,7 +96,7 @@ window.VIGIA = {
    "pico": 1.6,
    "eff": 1.6,
    "fuente": "SHN",
-   "plazo_h": 16.4,
+   "plazo_h": 16.0,
    "margen": 0.28,
    "etiqueta": null,
    "evento": "-",
@@ -109,8 +109,8 @@ window.VIGIA = {
     "2.90": 0
    },
    "rango": [
-    1.24,
-    1.96
+    1.25,
+    1.95
    ],
    "ina": {
     "pico": 1.91,
@@ -126,7 +126,7 @@ window.VIGIA = {
    "pico": 1.33,
    "eff": 1.33,
    "fuente": "modelo",
-   "plazo_h": 40.4,
+   "plazo_h": 40.0,
    "margen": 0.41,
    "etiqueta": null,
    "evento": "-",
@@ -156,7 +156,7 @@ window.VIGIA = {
    "pico": 1.68,
    "eff": 1.68,
    "fuente": "modelo",
-   "plazo_h": 85.4,
+   "plazo_h": 85.0,
    "margen": 0.5,
    "etiqueta": null,
    "evento": "-",
