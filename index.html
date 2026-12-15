@@ -51,7 +51,12 @@ window.EN_ONDA = (() => { const v = new URLSearchParams(location.search).has("ej
 .riber .rb{display:grid;grid-template-columns:26px 1fr;gap:2px 8px;padding:8px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.35}
 .riber .rb:first-of-type{border-top:0;padding-top:2px} .riber .rb .i{font-size:18px} .riber .rb small{display:block;font-size:13px;color:var(--ink2);margin-top:2px}
 .card.riber{padding:12px 14px} .card.riber h2{margin:0 0 4px}
-.ahora-c .temp{font-size:13.5px;color:var(--ink2);margin:8px 0 0;padding-top:8px;border-top:1px solid var(--line)}
+/* (v33b, Fernando) La temperatura, resaltada y en la misma línea del título. Si no entra (letra grande), baja un renglón. */
+.ahora-c .tit{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 6px;margin:0 0 2px} .ahora-c .tit h2{margin:0;white-space:nowrap}
+.ahora-c .temp{font-size:13px;white-space:nowrap;text-decoration:none;color:var(--ink);padding:2px 9px;border-radius:999px;
+  background:color-mix(in srgb,#f08a24 16%,var(--card));border:1px solid color-mix(in srgb,#f08a24 45%,var(--card))}
+.ahora-c .temp b{font-size:15px} .ahora-c .temp u{color:var(--agua);margin-left:2px}
+@media (max-width:380px){.ahora-c .tit{gap:4px} .ahora-c .tit h2{letter-spacing:-.25px} .ahora-c .temp{font-size:12px;padding:2px 6px;letter-spacing:-.2px} .ahora-c .temp b{font-size:14px} .ahora-c .temp u{margin-left:0}}
 .sw{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
 .viaje{display:grid;grid-template-columns:1fr auto auto;gap:4px 10px;font-size:13.5px;margin:8px 0;font-variant-numeric:tabular-nums}
 .pano .viejo{margin:0 0 8px;padding:8px 10px;font-size:13.5px}
@@ -710,7 +715,7 @@ function ahoraCaja(P) {
       ${diaHoraP(ult.t)}${ult.fuente === "medido" ? " (medida)" : " (prevista)"}</p>` : "";
     tar = ultTxt + (idx.length ? `<div class="hitos">${idx.map(i => tarjetaHito(P.hitos[i], P.estados[i])).join("")}</div>` : "");
   }
-  return `<section class="card ahora-c"><h2>Ahora en San Fernando</h2>${alto}${tar}${tempTigre()}</section>`;
+  return `<section class="card ahora-c"><div class="tit"><h2>Ahora en San Fernando</h2>${tempTigre()}</div>${alto}${tar}</section>`;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -718,10 +723,11 @@ function ahoraCaja(P) {
 const VIENTO_VIEJO_H = 9, TEMP_VIEJA_H = 3;     // elección de Claude, sin datos: el cron corre cada hora
 const VIE = (() => { const v = window.VIENTO; return !EJ && v && Date.now() - tMs(v.generado) < VIENTO_VIEJO_H * 36e5 ? v : null; })();
 const URL_TIEMPO = "https://www.meteored.com.ar/tiempo-en_Tigre-America+Sur-Argentina-Provincia+de+Buenos+Aires--1-16293.html";
-// Temperatura en Tigre: dato de color. Es de un modelo (Open-Meteo), no de un termómetro: por eso "aprox.".
+// Temperatura en Tigre: dato de color. Es de un modelo (Open-Meteo), no de un termómetro: se aclara, con la
+// hora, en "Cómo leerlo" del gráfico. (v33b) Va al lado del título y toda la etiqueta abre el pronóstico.
 function tempTigre() {
   const t = VIE && VIE.temp; if (!t || Date.now() - tMs(t.t) > TEMP_VIEJA_H * 36e5) return "";
-  return `<p class="temp">🌡️ Tigre: <b>${t.c} °C</b> aprox. (${hhmm(t.t)} h) · <a href="${URL_TIEMPO}">pronóstico del tiempo</a></p>`;
+  return `<a class="temp" href="${URL_TIEMPO}" aria-label="Tigre, ${t.c} grados aproximados. Ver el pronóstico del tiempo">🌡️ Tigre <b>${t.c}°</b> <u>ver</u></a>`;
 }
 // LO QUE MIRA UN RIBEREÑO: solo si el SHN o su modelo prevén RIBER_MIN_M o más (Fernando, 15/12: el mismo 2,90 de la onda).
 // Al lado del pronóstico, nunca en su lugar: no cambia colores, niveles ni probabilidades. Los números salen del estudio del
@@ -831,6 +837,7 @@ function panorama(P) {
     ${EN_ONDA ? ondaAbajo() : ""}
     ${hayM ? `<div class="dxd">${renglonesMareas(MP)}</div>` : ""}
     <details class="plegable"><summary>Cómo leerlo ›</summary>
+    ${tempTigre() ? `<p class="chico mut">Temperatura en Tigre: aproximada, de las ${hhmm(VIE.temp.t)} h. La calcula un modelo (<a href="https://open-meteo.com/">Open-Meteo</a>, CC BY 4.0), no es de un termómetro.</p>` : ""}
     ${conCorr ? `<p class="chico mut">Las bajamares van con la hora corregida por lo medido (ver Bajante); por eso pueden no caer sobre la curva punteada. Salvo en las mareas chicas: si corregir la hora dejaría la bajamar después de la pleamar siguiente, va con la hora del modelo (sin corregir).</p>` : ""}
     ${hayM ? '<p class="chico mut">Mareas: ▲ pleamar (el agua sube hasta ahí) y ▼ bajamar (baja hasta ahí), con la hora de San Fernando; en Tigre, cerca de 1 h después. En gris, las que ya pasaron (medidas por el INA). Las que vienen salen del pronóstico del SHN o de su modelo; las bajamares, con la hora corregida de la pestaña Bajante.</p>' : ""}
     </details>
