@@ -723,11 +723,11 @@ function ahoraCaja(P) {
 const VIENTO_VIEJO_H = 9, TEMP_VIEJA_H = 3;     // elección de Claude, sin datos: el cron corre cada hora
 const VIE = (() => { const v = window.VIENTO; return !EJ && v && Date.now() - tMs(v.generado) < VIENTO_VIEJO_H * 36e5 ? v : null; })();
 const URL_TIEMPO = "https://www.meteored.com.ar/tiempo-en_Tigre-America+Sur-Argentina-Provincia+de+Buenos+Aires--1-16293.html";
-// Temperatura en Tigre: dato de color. Es de un modelo (Open-Meteo), no de un termómetro: se aclara, con la
-// hora, en "Cómo leerlo" del gráfico. (v33b) Va al lado del título y toda la etiqueta abre el pronóstico.
+// Temperatura en Tigre: dato de color. (v34) Medida en el aeropuerto de San Fernando; si falta, de un modelo
+// (Open-Meteo). De dónde es y la hora, en "Cómo leerlo" del gráfico. (v33b) Va al lado del título y toda la etiqueta abre el pronóstico.
 function tempTigre() {
   const t = VIE && VIE.temp; if (!t || Date.now() - tMs(t.t) > TEMP_VIEJA_H * 36e5) return "";
-  return `<a class="temp" href="${URL_TIEMPO}" aria-label="Tigre, ${t.c} grados aproximados. Ver el pronóstico del tiempo">🌡️ Tigre <b>${t.c}°</b> <u>ver</u></a>`;
+  return `<a class="temp" href="${URL_TIEMPO}" aria-label="Tigre, ${t.c} grados. Ver el pronóstico del tiempo">🌡️ Tigre <b>${t.c}°</b> <u>ver</u></a>`;
 }
 // LO QUE MIRA UN RIBEREÑO: solo si el SHN o su modelo prevén RIBER_MIN_M o más (Fernando, 15/12: el mismo 2,90 de la onda).
 // Al lado del pronóstico, nunca en su lugar: no cambia colores, niveles ni probabilidades. Los números salen del estudio del
@@ -745,6 +745,8 @@ function riberenio() {
   if (!ds.length || !VIE) return "";
   const d = ds.reduce((a, b) => altFx(b) > altFx(a) ? b : a), tp = d.fecha + "T" + d.hora, p = tMs(tp), ya = Date.now();
   const L = [];
+  // (v34) Lo medido en los aeropuertos, si está al día (viento.py).
+  const ME = VIE.medido, medOk = ME && Date.now() - tMs(ME.hasta) < 4 * 36e5;
   // Viento: la racha más larga que empieza antes del pico y llega al menos hasta 15 h antes de él (la ventana del estudio).
   if (tMs(VIE.fin) >= p) {
     const R = VIE.rachas.filter(x => tMs(x.desde) <= p && tMs(x.hasta) >= p - 15 * 36e5).sort((a, b) => b.horas - a.horas)[0];
@@ -758,9 +760,17 @@ function riberenio() {
         L.push(["🔄", `<b>${fl ? "El viento afloja" : `El viento cambia al ${rumboTxt(R.luego.rumbo)}`}</b> cerca de ${diaCorto(R.hasta)} h.
           <small>Después de un cambio así el agua suele bajar en las 12 h siguientes, pero <b>antes puede subir unas horas más</b>.</small>`]);
       }
-    } else L.push(["💨", `<b>El pronóstico de viento no muestra 10 h seguidas del sudeste al sur</b>${R ? ` (lo más largo: ${R.horas} h)` : ""}.
+    } else if (!(medOk && ME.horas >= RIBER_HORAS))     // si ya se midieron 10 h, vale lo medido y esto no se dice
+      L.push(["💨", `<b>El pronóstico de viento no muestra 10 h seguidas del sudeste al sur</b>${R ? ` (lo más largo: ${R.horas} h)` : ""}.
       <small>Es poco común en una crecida de 2,90 m o más: pasó en 2 de 41. <b>No quiere decir que no vaya a crecer</b>: el pronóstico de viento también falla. Vale lo que diga el SHN.</small>`]);
   }
+  // "Ya lleva X horas": viento medido en los aeropuertos de San Fernando y Aeroparque (viento.py). Va después de lo previsto.
+  // Si la racha prevista empezó hace 3 h o más y los aeropuertos no la marcan, también se dice. Es aproximado: ver "De dónde sale".
+  if (medOk && ME.horas >= 3) L.splice(1, 0, ["⏱️", `<b>${ME.tope ? "Ya lleva más de" : "Ya lleva unas"} ${ME.horas} h soplando del sudeste al sur</b>${ME.horas >= RIBER_HORAS ? ": pasó las 10 h" : ""}.
+    <small>Medido en los aeropuertos de San Fernando y Aeroparque, hasta las ${hhmm(ME.hasta)} h. Es aproximado: puede errar varias horas.</small>`]);
+  else if (medOk && VIE.rachas.some(x => tMs(x.desde) <= Date.now() - 3 * 36e5 && tMs(x.hasta) > Date.now()))
+    L.splice(1, 0, ["⏱️", `<b>Los aeropuertos todavía no marcan ese viento${ME.horas ? ` (${ME.horas} h)` : ""}.</b>
+      <small>San Fernando y Aeroparque, hasta las ${hhmm(ME.hasta)} h. En tierra sopla menos que en el río: puede estar soplando afuera.</small>`]);
   const pl = VIE.pleamares.map(x => [Math.abs(tMs(x[0]) - p), x]).sort((a, b) => a[0] - b[0])[0];
   if (pl && pl[0] <= 4 * 36e5) L.push(["🌊", `<b>Marea astronómica: ${pl[1][1]}</b> <small>Es la marea que habría sin viento, en la pleamar más cercana al pico
     (${diaCorto(pl[1][0])} h). ${pl[1][1] === "alta" ? "El viento empuja sobre una marea que ya viene alta." : pl[1][1] === "baja" ? "Arranca de más abajo, pero con viento fuerte sube igual." : ""}</small>`]);
@@ -774,7 +784,9 @@ function riberenio() {
         10 h o más seguidas de viento del sudeste al sur, de 28 km/h o más. Al revés no vale: <b>la mayoría de las veces que sopla así, el agua no llega a 2,90</b>.</p>
       <p class="chico">El viento previsto es de <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0), para la zona de Norden, con la fuerza corregida por lo que midió la
         <a href="https://www.comisionriodelaplata.org/servicios_main.php?sid=VM">CARP</a>. Un día antes se cumplió 7 de cada 10 veces; cinco días antes, 5 o 6 de cada 10.
-        Alturas: INA y Copernicus Argentina. Actualizado ${cuando(VIE.generado)}.</p></details></section>`;
+        Alturas: INA y Copernicus Argentina.</p>
+      <p class="chico">El “ya lleva” sale del viento que informan los aeropuertos de San Fernando y Aeroparque (<a href="https://aviationweather.gov/">aviationweather.gov</a>).
+        Con esa cuenta, las 42 crecidas de 2,90 m o más de 2015 a 2026 tuvieron 10 h o más. Pero muchas veces sopla 10 h y no crece así. Actualizado ${cuando(VIE.generado)}.</p></details></section>`;
 }
 
 function panorama(P) {
@@ -837,7 +849,8 @@ function panorama(P) {
     ${EN_ONDA ? ondaAbajo() : ""}
     ${hayM ? `<div class="dxd">${renglonesMareas(MP)}</div>` : ""}
     <details class="plegable"><summary>Cómo leerlo ›</summary>
-    ${tempTigre() ? `<p class="chico mut">Temperatura en Tigre: aproximada, de las ${hhmm(VIE.temp.t)} h. La calcula un modelo (<a href="https://open-meteo.com/">Open-Meteo</a>, CC BY 4.0), no es de un termómetro.</p>` : ""}
+    ${tempTigre() ? `<p class="chico mut">Temperatura: ${VIE.temp.medida ? `medida a las ${hhmm(VIE.temp.t)} h en el aeropuerto de San Fernando, al lado de Tigre.`
+      : `aproximada, de las ${hhmm(VIE.temp.t)} h. La calcula un modelo (<a href="https://open-meteo.com/">Open-Meteo</a>, CC BY 4.0), no es de un termómetro.`}</p>` : ""}
     ${conCorr ? `<p class="chico mut">Las bajamares van con la hora corregida por lo medido (ver Bajante); por eso pueden no caer sobre la curva punteada. Salvo en las mareas chicas: si corregir la hora dejaría la bajamar después de la pleamar siguiente, va con la hora del modelo (sin corregir).</p>` : ""}
     ${hayM ? '<p class="chico mut">Mareas: ▲ pleamar (el agua sube hasta ahí) y ▼ bajamar (baja hasta ahí), con la hora de San Fernando; en Tigre, cerca de 1 h después. En gris, las que ya pasaron (medidas por el INA). Las que vienen salen del pronóstico del SHN o de su modelo; las bajamares, con la hora corregida de la pestaña Bajante.</p>' : ""}
     </details>
