@@ -2,7 +2,7 @@
 window.VIGIA = {
  "ejemplo": false,
  "version": 1,
- "actualizado": "2026-12-16T15:00",
+ "actualizado": "2026-12-16T16:00",
  "referencia": "San Fernando",
  "nivel": "normal",
  "ocurriendo": false,
@@ -12,15 +12,15 @@ window.VIGIA = {
   "alerta": 2.9
  },
  "ultima_real": {
-  "hora": "2026-12-16T13:45",
-  "altura": 0.89,
+  "hora": "2026-12-16T14:45",
+  "altura": 0.82,
   "fresco": true,
   "fuente": "INA"
  },
  "medido_hoy": {
   "hora": "2026-12-16T00:45",
   "altura": 1.89,
-  "lecturas": 14
+  "lecturas": 15
  },
  "senal_ina": "fuerte",
  "avisos_memoria": null,
@@ -38,9 +38,9 @@ window.VIGIA = {
  "ultima_lectura": {
   "Pronóstico SHN": "2026-12-15T15:00",
   "Avisos SHN": "2026-12-15T15:00",
-  "Alturas SHN": "2026-12-16T15:00",
+  "Alturas SHN": "2026-12-16T16:00",
   "Modelo SHN": "2026-12-16T14:00",
-  "Ríos INA": "2026-12-16T15:00"
+  "Ríos INA": "2026-12-16T16:00"
  },
  "modelo": null,
  "rio": {
@@ -410,18 +410,18 @@ window.VIGIA = {
   "max_previsto_pico": "2026-12-03T00:45"
  },
  "ina_prono": {
-  "emitido": "2026-12-15T21:00",
-  "hasta": "2026-12-19T21:00",
-  "pico": 2.35,
+  "emitido": "2026-12-16T03:00",
+  "hasta": "2026-12-20T03:00",
+  "pico": 2.32,
   "hora": "2026-12-19T03:00",
-  "alto": 2.66,
+  "alto": 2.63,
   "percentil": 95
  },
  "bajante": {
   "ref": 0.4,
   "ahora": {
-   "hora": "2026-12-16T13:45",
-   "altura": 0.89,
+   "hora": "2026-12-16T14:45",
+   "altura": 0.82,
    "va": "bajando"
   },
   "medidas_hoy": [],
