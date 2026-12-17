@@ -2,7 +2,7 @@
 window.VIGIA = {
  "ejemplo": false,
  "version": 1,
- "actualizado": "2026-12-17T19:35",
+ "actualizado": "2026-12-17T20:00",
  "referencia": "San Fernando",
  "nivel": "normal",
  "ocurriendo": false,
@@ -12,8 +12,8 @@ window.VIGIA = {
   "alerta": 2.9
  },
  "ultima_real": {
-  "hora": "2026-12-17T17:45",
-  "altura": 0.45,
+  "hora": "2026-12-17T18:45",
+  "altura": 0.41,
   "fresco": true,
   "fuente": "INA"
  },
@@ -38,13 +38,13 @@ window.VIGIA = {
  "ultima_lectura": {
   "Pronóstico SHN": "2026-12-15T15:00",
   "Avisos SHN": "2026-12-15T15:00",
-  "Alturas SHN": "2026-12-17T19:35",
-  "Modelo SHN": "2026-12-17T19:35",
-  "Ríos INA": "2026-12-17T19:35"
+  "Alturas SHN": "2026-12-17T20:00",
+  "Modelo SHN": "2026-12-17T20:00",
+  "Ríos INA": "2026-12-17T20:00"
  },
  "modelo": {
   "inicializado": "2026-12-17T09:00",
-  "horas": 10.6,
+  "horas": 11.0,
   "usado": true,
   "atrasado": false,
   "vigente": true
@@ -66,7 +66,7 @@ window.VIGIA = {
    "pico": 0.68,
    "eff": 0.68,
    "fuente": "modelo",
-   "plazo_h": 3.4,
+   "plazo_h": 3.0,
    "margen": 0.26,
    "etiqueta": null,
    "evento": "-",
@@ -96,7 +96,7 @@ window.VIGIA = {
    "pico": 1.5,
    "eff": 1.5,
    "fuente": "SHN",
-   "plazo_h": 6.4,
+   "plazo_h": 6.0,
    "margen": 0.2,
    "etiqueta": null,
    "evento": "-",
@@ -109,8 +109,8 @@ window.VIGIA = {
     "2.90": 0
    },
    "rango": [
-    1.24,
-    1.76
+    1.25,
+    1.75
    ],
    "ina": {
     "pico": 1.67,
@@ -126,7 +126,7 @@ window.VIGIA = {
    "pico": 1.92,
    "eff": 1.92,
    "fuente": "modelo",
-   "plazo_h": 32.4,
+   "plazo_h": 32.0,
    "margen": 0.39,
    "etiqueta": null,
    "evento": "-",
@@ -156,7 +156,7 @@ window.VIGIA = {
    "pico": 1.79,
    "eff": 1.79,
    "fuente": "modelo",
-   "plazo_h": 54.4,
+   "plazo_h": 54.0,
    "margen": 0.41,
    "etiqueta": null,
    "evento": "-",
@@ -186,7 +186,7 @@ window.VIGIA = {
    "pico": 1.16,
    "eff": 1.16,
    "fuente": "modelo",
-   "plazo_h": 81.4,
+   "plazo_h": 81.0,
    "margen": 0.48,
    "etiqueta": null,
    "evento": "-",
