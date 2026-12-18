@@ -62,6 +62,10 @@ window.EN_ONDA = (() => { const v = new URLSearchParams(location.search).has("ej
 .rib-mini summary::-webkit-details-marker{display:none} .rib-mini[open]>summary .fl{transform:rotate(90deg)}
 .rib-mini .cont{padding:0 14px 14px} .rib-mini .hoy{display:block;font-size:13.5px;margin-top:5px;padding:5px 9px;border-radius:9px;background:color-mix(in srgb,var(--agua) 12%,var(--card))}
 .rib-mini .plegable b{display:inline}  .rib-mini .rb b,.rib-mini p b{display:inline}
+/* (v37) el orden La Plata › Bs. As. › San Fernando › Tigre */
+.orden{display:flex;align-items:center;justify-content:space-between;gap:2px;margin:0 0 8px;padding:7px 8px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+.orden .op{text-align:center;font-size:13px;line-height:1.25;white-space:nowrap} .orden small{display:block;font-size:12px;color:var(--ink2)} .orden i{font-style:normal;color:var(--mut)}
+@media (max-width:370px){.orden{padding:7px 5px} .orden .op{font-size:12px} .orden small{font-size:11px}}
 .sw{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
 .viaje{display:grid;grid-template-columns:1fr auto auto;gap:4px 10px;font-size:13.5px;margin:8px 0;font-variant-numeric:tabular-nums}
 .pano .viejo{margin:0 0 8px;padding:8px 10px;font-size:13.5px}
@@ -773,7 +777,8 @@ function riberenio() {
       if (R.luego) {
         const fl = R.luego.kn < 12 || (R.luego.rumbo >= 100 && R.luego.rumbo < 205 && R.luego.kn < 15);
         L.push(["🔄", `<b>${fl ? "El viento afloja" : `El viento cambia al ${rumboTxt(R.luego.rumbo)}`}</b> cerca de ${diaCorto(R.hasta)} h.
-          <small>Después de un cambio así el agua suele bajar en las 12 h siguientes, pero <b>antes puede subir unas horas más</b>.</small>`]);
+          <small><b>Ojo: el agua puede seguir subiendo.</b> La ola que ya venía empujada tarda en llegar: casi la mitad de las veces subió 10 cm o más
+          después del cambio, con el pico unas 4 h más tarde. A las 12 h, casi siempre ya había bajado.</small>`]);
       }
     } else if (!(medOk && ME.horas >= RIBER_HORAS))     // si ya se midieron 10 h, vale lo medido y esto no se dice
       L.push(["💨", `<b>El pronóstico de viento no muestra 10 h seguidas del sudeste al sur</b>${R ? ` (lo más largo: ${R.horas} h)` : ""}.
@@ -785,7 +790,7 @@ function riberenio() {
     <small>Medido en los aeropuertos de San Fernando y Aeroparque, hasta las ${hhmm(ME.hasta)} h. Es aproximado: puede errar varias horas.</small>`]);
   else if (medOk && VIE.rachas.some(x => tMs(x.desde) <= Date.now() - 3 * 36e5 && tMs(x.hasta) > Date.now()))
     L.splice(1, 0, ["⏱️", `<b>Los aeropuertos todavía no marcan ese viento${ME.horas ? ` (${ME.horas} h)` : ""}.</b>
-      <small>San Fernando y Aeroparque, hasta las ${hhmm(ME.hasta)} h. En tierra sopla menos que en el río: puede estar soplando afuera.</small>`]);
+      <small>San Fernando y Aeroparque, hasta las ${hhmm(ME.hasta)} h. Puede estar soplando en el río y todavía no en la costa.</small>`]);
   const pl = VIE.pleamares.map(x => [Math.abs(tMs(x[0]) - p), x]).sort((a, b) => a[0] - b[0])[0];
   if (pl && pl[0] <= 4 * 36e5) L.push(["🌊", `<b>Marea astronómica: ${pl[1][1]}</b> <small>Es la marea que habría sin viento, en la pleamar más cercana al pico
     (${diaCorto(pl[1][0])} h). ${pl[1][1] === "alta" ? "El viento empuja sobre una marea que ya viene alta." : pl[1][1] === "baja" ? "Arranca de más abajo, pero con viento fuerte sube igual." : ""}</small>`]);
@@ -816,10 +821,12 @@ function ribereMini() {
   const L = [
     ["💨", `<b>Cuántas horas seguidas sopla del sudeste al sur</b><small>Ese viento empuja el agua hacia Tigre. No alcanza con una ráfaga: 39 de las 41 crecidas de 2,90 m o más
       tuvieron 10 h o más seguidas. Pero de cada 10 veces que sopló así, solo 1 llegó a 2,90.</small>${hoy(hV)}`],
-    ["⏱️", `<b>Cuántas horas ya lleva</b><small>Lo medido en los aeropuertos de San Fernando y Aeroparque. Es aproximado: en tierra sopla menos que en el río.</small>${hoy(hM)}`],
-    ["🔄", `<b>Cuándo afloja o cambia</b><small>12 h después del cambio, el agua casi siempre estaba más baja (55 de 57 veces). Pero casi la mitad de las veces
-      <b>antes subió otros 10 cm o más</b>. Que rote el viento no quiere decir que ya pasó.</small>`],
+    ["⏱️", `<b>Cuántas horas ya lleva</b><small>Lo medido en los aeropuertos de San Fernando y Aeroparque. Es aproximado.</small>${hoy(hM)}`],
+    ["🔄", `<b>Cuándo afloja o cambia</b><small><b>Cambia el viento y el agua puede seguir subiendo</b>: la ola que ya venía empujada tarda en llegar. Casi la mitad de las veces
+      (27 de 57) subió 10 cm o más después del cambio, con el pico unas 4 h más tarde. A las 12 h, casi siempre ya había bajado.</small>`],
     ["🌊", `<b>Cómo viene la marea sola</b><small>Es la marea astronómica: la que habría sin viento. Si ya viene alta, el viento empuja desde más arriba.</small>${hoy(hA)}`],
+    ["📍", `<b>En La Plata crece antes que acá</b><small>El pico pasa primero por La Plata, después por Buenos Aires, y llega a San Fernando 2 a 3 h más tarde. A Tigre, cerca de una hora después.
+      Por eso, en una crecida, La Plata nos muestra cómo viene <b>unas 3 h antes</b>. Con una alerta, las tres alturas aparecen en el gráfico de la portada.</small>`],
     ["🏜️", `<b>El sudoeste seca nuestra costa</b><small>Con sudoeste fuerte, San Fernando quedó unos 25 cm más bajo que lo normal respecto del medio del río (Pilote Norden). Lo contamos, pero no lo usamos para anunciar bajantes.</small>`],
     ["🌕", `<b>¿Y la luna?</b><small>Ni la llena ni la nueva traen más crecidas. Miramos las 57 de 2,90 m o más en San Fernando desde 2010: cerca de esas lunas no hubo más que en cualquier otro momento del mes. Lo que manda es el viento.</small>`]];
   return `<details class="boton rib-mini"><summary><span class="ico">🧉</span>
@@ -930,7 +937,12 @@ function medidoHito(e) {
 }
 function ondaArriba() {
   const otras = estOnda().filter(e => e.nombre !== "San Fernando"), viejas = otras.filter(e => e.vieja);
-  return `<p class="chico" style="margin:0 0 8px">Con sudestada el agua entra por el sur: La Plata → Buenos Aires → San Fernando. Lo que pasa primero allá ayuda a ver cómo viene acá.</p>
+  // (v37, 18/12, Fernando) Demora del pico, medida en las lecturas de diciembre de 2026 (demora.py): a Buenos Aires 1 h 25 a 1 h 45 (3 pleamares);
+  // a San Fernando 2 h a 2 h 45 (6 pleamares, una sola de crecida grande). Tigre = San Fernando + 1 h (criterio de Fernando).
+  const paso = (n, t, c) => `<span class="op"><b style="color:${c}">${n}</b><small>${t}</small></span>`;
+  return `<p class="chico" style="margin:0 0 6px"><b>La Plata avisa antes.</b> El pico pasa primero por allá y después viene para acá:</p>
+    <div class="orden">${[paso("La Plata", "primero", "var(--o-lp)"), paso("Bs. As.", "+1 a 2 h", "var(--o-pa)"), paso("San Fernando", "+2 a 3 h", "var(--agua)"), paso("Tigre", "+3 a 4 h", "var(--ink)")].join("<i>›</i>")}</div>
+    <p class="chico" style="margin:0 0 8px">Mirá La Plata: si <b>sigue subiendo</b>, acá falta lo más alto. Si <b>ya está bajando</b>, el pico viene en camino: en Tigre puede subir unas 3 h más.</p>
     ${viejas.length ? `<div class="viejo">⏸️ Sin lecturas nuevas de ${listaY(viejas.map(e => `${e.corto}${e.ultima ? ` (la última, ${cuando(e.ultima.t)})` : ""}`))}.
       Mirá las <a href="${URL_ALTURAS}">alturas en Hidrografía</a>.</div>` : ""}`;
 }
@@ -952,6 +964,11 @@ function ondaAbajo() {
     <p class="chico mut" style="margin:0 0 8px">Máx.: lo más alto medido a ±3 h de la hora prevista. “En curso”: puede seguir subiendo.</p>
     ${viajeOnda(E)}
     <details class="plegable"><summary>Cómo leer la onda ›</summary>
+      <p class="chico"><b>1. La Plata.</b> ¿Llegó a lo previsto, se pasó o se quedó corta? Está en la columna “Dif.”. Es la primera pista de cómo viene.</p>
+      <p class="chico"><b>2. Buenos Aires.</b> Su pico llega cerca de una hora antes que el de San Fernando: sirve para confirmar lo de La Plata.</p>
+      <p class="chico"><b>3. San Fernando.</b> Es la que vale para nosotros. En Tigre, cerca de una hora después.</p>
+      <p class="chico">Las demoras son aproximadas: salen de 6 mareas medidas en diciembre de 2026, una sola de ellas una crecida grande. Y mientras el agua sube, las tres
+        van más juntas: el 2/12, La Plata pasó los 2,30 m solo 45 minutos antes que San Fernando.</p>
       <p class="chico"><b>Es una referencia, no una cuenta.</b> Que La Plata llegue 20 cm más alto que lo previsto no quiere decir que San Fernando
         vaya a llegar 20 cm más alto: el viento puede rotar o calmarse y el río suma distinto en cada lugar.</p>
       <p class="chico">Las líneas de ${m2s(V.umbrales.aviso)} y ${m2s(V.umbrales.alerta)} valen para <b>San Fernando</b>: que La Plata o Buenos Aires las pasen no es lo mismo.</p>
