@@ -817,14 +817,14 @@ function ribereMini() {
         + (R.horas >= RIBER_HORAS ? "Llega a las 10 h, pero eso solo no alcanza para una crecida grande." : R.abierta ? "Puede seguir: ahí termina el pronóstico." : "No llega a las 10 h.");
     const ME = VIE.medido;
     if (ME && ya - tMs(ME.hasta) < 4 * 36e5)
-      hM = `<b>A las ${hhmm(ME.hasta)} h:</b> ${ME.horas ? `${ME.tope ? "más de" : "unas"} ${ME.horas} h soplando del sudeste al sur.` : "no marcan viento sostenido del sudeste al sur."}`;
+      hM = `<b>A las ${hhmm(ME.hasta)} h:</b> ${ME.horas ? `${ME.tope ? "más de" : "unas"} ${ME.horas} h soplando del sudeste.` : "no hay sudeste sostenido."}`;
     const pl = VIE.pleamares.find(x => tMs(x[0]) > ya);
     if (pl) hA = `<b>La próxima (${diaCorto(pl[0])} h):</b> ${pl[1]}.`;
   }
   const L = [
-    ["💨", `<b>Cuántas horas seguidas sopla del sudeste al sur</b><small>Ese viento empuja el agua hacia Tigre. No alcanza con una ráfaga: 39 de las 41 crecidas de 2,90 m o más
+    ["💨", `<b>Cuántas horas seguidas sopla del sudeste</b><small>Ese viento empuja el agua hacia Tigre. No alcanza con una ráfaga: 39 de las 41 crecidas de 2,90 m o más
       tuvieron 10 h o más seguidas. Pero de cada 10 veces que sopló así, solo 1 llegó a 2,90.</small>${hoy(hV)}`],
-    ["⏱️", `<b>Cuántas horas ya lleva</b><small>Lo medido en los aeropuertos de San Fernando y Aeroparque. Es aproximado.</small>${hoy(hM)}`],
+    ["⏱️", `<b>Cuántas horas lleva el sudeste</b><small>Es aproximado.</small>${hoy(hM)}`],
     ["🔄", `<b>Cuándo afloja o cambia</b><small><b>Cambia el viento y el agua puede seguir subiendo</b>: la ola que ya venía empujada tarda en llegar. Casi la mitad de las veces
       (27 de 57) subió 10 cm o más después del cambio, con el pico unas 4 h más tarde. A las 12 h, casi siempre ya había bajado.</small>`],
     ["🌊", `<b>Cómo viene la marea astronómica</b><small>Es la que producen <b>solo la Luna y el Sol</b>, y se calcula de antemano. La que medimos en el río es la <b>marea observada</b>:
@@ -834,8 +834,7 @@ function ribereMini() {
     ["🏜️", `<b>El sudoeste seca nuestra costa</b><small>Con sudoeste fuerte, San Fernando quedó unos 25 cm más bajo que lo normal respecto del medio del río (Pilote Norden). Lo contamos, pero no lo usamos para anunciar bajantes.</small>`]];
   return `<details class="boton rib-mini"><summary><span class="ico">🧉</span>
       <span><b>Lo que mira un ribereño (NyC)</b><span class="d">Viento, marea y qué aprendimos midiendo</span></span><span class="fl">›</span></summary>
-    <div class="cont riber"><p class="chico" style="margin:0 0 6px">Qué miramos, además del pronóstico, para entender una crecida. <b>No es un aviso</b>:
-      si se esperan ${m2(RIBER_MIN_M)} o más, esto aparece arriba, con los datos de esa crecida.</p>
+    <div class="cont riber">
     ${L.map(([i, t]) => `<div class="rb"><span class="i">${i}</span><span>${t}</span></div>`).join("")}
     ${riberFuentes()}</div></details>`;
 }
