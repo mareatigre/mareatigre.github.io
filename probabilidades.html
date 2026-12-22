@@ -9,7 +9,7 @@
 <script src="datos/ejemplos.js"></script>
 <script src="datos/onda.js"></script>  <!-- (v19f) avisos del SHN leídos por Claude (ver buzonAvisos en comun.js) -->
 <script src="datos/dia.js"></script>   <!-- (v31) la curva del modelo, para revisar los días "cola" (ver comun.js) -->
-<script src="comun.js?v=31"></script>
+<script src="comun.js?v=41"></script>
 </head><body><main id="app"></main>
 <script>
 // Color de la celda: más intenso cuanto más alta la chance (escala continua, sin cortes inventados).
@@ -36,12 +36,8 @@ const notaEsc = V.escalera ? `<section class="card"><h2>¿Por qué cambiaron las
   <p class="chico">Rango probable de cada día: ${V.dias.map(d => `<b>${nomDia(d.fecha)}</b> ${fueraExp(d) ? "sin margen medido" : rango(d)}`).join(" · ")}.</p></section>` : "";
 const r = V.rio;
 const rioTxt = !r ? "Sin dato del INA en esta corrida." :
-  `${r.estacion}: <b>${m2(r.nivel)}</b>${r.tendencia == null ? "" : `, ${r.tendencia >= 0 ? "subiendo" : "bajando"}
-   ${Math.abs(r.tendencia).toFixed(2).replace(".", ",")} m por día (promedio de 7 días)`}.
-   ${r.eta_dias != null ? `<b>A este ritmo llegaría a ${m2(r.umbral)} en unos ${Math.round(r.eta_dias)} días</b> (proyección en línea recta, muy orientativa). ` : ""}
-   ${rioApagado() ? `Pasó los ${m2(r.umbral)}, pero no se suma ningún ajuste: ${textoRioApagado}` :
-     r.ajuste > 0 ? `Como pasó los ${m2(r.umbral)}, se suman ${m2(r.ajuste)} al pico.`
-                  : `No se suma ningún ajuste por el río: ${textoRioApagado}`}`;
+  `Paraná en ${r.estacion}: <b>${m2(r.nivel)}</b>${textoTendRio(r)}.</p><p class="chico">
+   ${r.ajuste > 0 ? `Como pasó los ${m2(r.umbral)}, se suman ${m2(r.ajuste)} al pico.` : textoRio(r)}`;
 document.getElementById("app").innerHTML = cabecera("probabilidades.html") + avisosArriba() + `
   <h1>Probabilidades</h1>
   <p class="chico">Chance de que el agua pase cada altura en San Fernando, día por día.</p>

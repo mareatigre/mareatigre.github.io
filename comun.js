@@ -85,20 +85,26 @@ const altFx = d => fueraExp(d) ? d.pico : d.eff;
 function notaRioFx(d) {
   const r = V.rio;
   if (!r || !fueraExp(d)) return "";
-  let t = `Río Paraná en Rosario: ${m2(r.nivel)}${r.tendencia == null ? "" : r.tendencia >= 0 ? ", subiendo" : ", bajando"}. `;
+  let t = `Río Paraná en Rosario: ${m2(r.nivel)}${textoTendRio(r)}. `;
   if (r.ajuste > 0 && d.eff > d.pico)
     t += `Para los demás días el Vigía suma ${m2(r.ajuste)} por el río alto (desde ${m2(r.umbral)}; dato de un solo episodio).
       Acá no se suma, porque esta altura ya está fuera de lo medido: sumándolo daría ${m2(d.eff)}.`;
   else
-    t += `No se suma ningún ajuste por el río: ${textoRioApagado}`;
+    t += textoRio(r);
   return t;
 }
-// (30/11, Fernando) Ajuste por río apagado (RIO_MARGEN_M=0 en el celu). La página no recibe ese valor: lo deduce de que
-// Rosario ya está en el umbral o más y el ajuste vale 0. Por debajo del umbral no se puede distinguir, y no hace falta:
-// en los dos casos no se suma nada.
-const rioApagado = () => !!(V.rio && V.rio.nivel >= V.rio.umbral && !(V.rio.ajuste > 0));
-const textoRioApagado = `con el río alto el agua ya viene más alta que el modelo (lo medimos desde octubre),
-  y sumarle 0,30 m de golpe desde 5,00 m en Rosario (un dato de un solo episodio) sobre todo infla los picos.`;
+// (30/11, Fernando) Ajuste por río apagado (RIO_MARGEN_M=0 en el celu): r.ajuste llega en 0 y no se suma nada.
+// (22/12) Que significa el rio para los picos. Debajo del umbral: en 2011-2026 el maximo diario de San Fernando sube solo
+// ~3 cm por metro de Rosario. Del umbral para arriba: un solo episodio (2016-17), por eso se avisa y no se suma.
+const textoRio = r => r.nivel >= r.umbral
+  ? `Con el río en ${m2(r.umbral)} o más, los picos podrían ser más altos que lo previsto. No lo sumamos porque hay un solo antecedente para saber cuánto.`
+  : `A esta altura casi no cambia los picos de San Fernando, según los registros de 2011 a 2026. Por eso no sumamos nada.`;
+// Tendencia en palabras. Menos de 1 cm por dia (el INA informa al centimetro) = "casi sin cambios".
+function textoTendRio(r) {
+  if (r.tendencia == null) return "";
+  const cm = Math.abs(r.tendencia) * 100, v = r.tendencia > 0 ? "subiendo" : "bajando";
+  return cm < 0.95 ? ", casi sin cambios en la última semana" : `, ${v} unos ${Math.round(cm)} cm por día`;
+}
 // (30/11) Mismo pico en dos días. El Vigía separa por día calendario: el 30/11 el SHN (Alerta Nº 1) dio 3,50 m el
 // jueves 02:00 y el modelo 3,91 m el miércoles 23:00. Es la MISMA pleamar, partida por la medianoche. Si hay un pico
 // oficial del SHN a +-MISMO_PICO_H horas (media marea: no puede haber otra pleamar en medio) de un pico del modelo,
