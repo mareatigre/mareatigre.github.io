@@ -60,6 +60,7 @@ window.EN_ONDA = (() => { const v = new URLSearchParams(location.search).has("ej
 /* (v36) "Lo que mira un ribereño" chiquito: un botón como los de abajo que se despliega en el lugar */
 .botones .rib-mini{display:block;padding:0;margin:0;color:var(--ink);font-size:inherit;line-height:inherit} .rib-mini>summary{color:var(--ink);font-size:inherit;font-weight:400} .rib-mini .cont>.plegable{margin:8px 0 0;padding:0;border:0;background:none} .rib-mini>summary{display:flex;align-items:center;gap:12px;padding:14px;cursor:pointer;list-style:none}
 .rib-mini summary::-webkit-details-marker{display:none} .rib-mini[open]>summary .fl{transform:rotate(90deg)}
+.tviento{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0} .tviento th,.tviento td{text-align:left;padding:5px 4px;border-bottom:1px solid var(--linea,#8884);vertical-align:top} .tviento td+td,.tviento th+th{text-align:right;white-space:nowrap}
 .rib-mini .cont{padding:0 14px 14px} .rib-mini .hoy{display:block;font-size:13.5px;margin-top:5px;padding:5px 9px;border-radius:9px;background:color-mix(in srgb,var(--agua) 12%,var(--card))}
 .rib-mini .plegable b{display:inline}  .rib-mini .rb b,.rib-mini p b{display:inline}
 /* (v37) el orden La Plata › Bs. As. › San Fernando › Tigre */
@@ -749,10 +750,16 @@ const delRumbo = g => "del " + rumboTxt(g);
 const kmh = kn => Math.round(kn * 1.852 / 5) * 5;                       // a 5 km/h: más precisión sería mentira
 const diaCorto = t => { const n = nomDia(t.slice(0, 10)); return `${n === "Hoy" || n === "Mañana" ? n.toLowerCase() : n.toLowerCase().slice(0, 3)} ${hhmm(t)}`; };
 // (v36) "De dónde sale": un solo texto para la tarjeta de alerta y para la chiquita.
-const riberFuentes = () => `<details class="plegable"><summary>De dónde sale ›</summary>
+const TABLA_VIENTO = `<table class="tviento"><tr><th>Viento del sudeste al sur</th><th>Llegó a 2,90 m</th></tr>
+      <tr><td>3 a 9 h</td><td>4 de 574 veces</td></tr>
+      <tr><td>10 h o más, a menos de 37 km/h</td><td>5 de 222</td></tr>
+      <tr><td>10 h o más, a 37 km/h o más</td><td>18 de 144</td></tr>
+      <tr><td>15 h o más, a 41 km/h o más</td><td>20 de 54</td></tr></table>
+      <p class="chico">Cada vez está en una sola fila: la de más viento que le toca. Es viento medido; el previsto puede fallar, y cerca de un límite un cambio chico lo pasa de fila.</p>`;
+const riberFuentes = (tabla = "") => `<details class="plegable"><summary>De dónde sale ›</summary>
       <p class="chico">El pronóstico del SHN <b>ya tiene en cuenta</b> el viento y la marea: esto ayuda a entenderlo, no se suma ni lo reemplaza.</p>
       <p class="chico">Comparamos 11 años de viento medido en Pilote Norden con las alturas de San Fernando (2015-2026): 39 de las 41 crecidas de 2,90 m o más tuvieron
-        10 h o más seguidas de viento del sudeste al sur, de 28 km/h o más. Al revés no vale: <b>la mayoría de las veces que sopla así, el agua no llega a 2,90</b>.</p>
+        10 h o más seguidas de viento del sudeste al sur, de 28 km/h o más. Al revés no vale: <b>la mayoría de las veces que sopla así, el agua no llega a 2,90</b>.</p>${tabla}
       <p class="chico">El viento previsto es de <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0), para la zona de Norden, con la fuerza corregida por lo que midió la
         <a href="https://www.comisionriodelaplata.org/servicios_main.php?sid=VM">CARP</a>. Un día antes se cumplió 7 de cada 10 veces; cinco días antes, 5 o 6 de cada 10.
         Alturas: INA y Copernicus Argentina.</p>
@@ -812,22 +819,26 @@ function ribereMini() {
   let hV = "", hM = "", hA = "";
   if (VIE) {
     const R = VIE.rachas.filter(x => tMs(x.hasta) > ya).sort((a, b) => b.horas - a.horas)[0];
-    // (v42) Sin "llega a las 10 h": se leía como una hora del reloj. "Lo más común es que no llegue": llegaron 43 de 420 rachas medidas de 10 h o más (RESULTADOS.md).
+    // (v42) Sin "llega a las 10 h": se leía como una hora del reloj. 
+    // (v43) Cuántas veces llegó a 2,90 según horas Y fuerza (nudos: 20 = 37 km/h, 22 = 41 km/h). Viento medido en Norden, 2015-2026.
+    const veces = r => r.kn < 20 ? "Son muchas horas, pero con poca fuerza: así casi nunca llegó a 2,90 m (5 de 222 veces)."
+      : r.horas >= 15 && r.kn >= 22 ? "<b>Muchas horas y muy fuerte: así llegó a 2,90 m casi 4 de cada 10 veces.</b> Mirá el pronóstico del SHN."
+      : "Con un viento así, 1 de cada 8 veces el agua llegó a 2,90 m.";
     const hr = t => `${+t.slice(11, 13) === 1 ? "la" : "las"} ${+t.slice(11, 13)}`, cu = t => `${elDia(t.slice(0, 10))} a ${hr(t)}`;
     hV = !R ? `<b>Próximos días:</b> no se espera viento sostenido del sudeste.`
       : `<b>Próximos días:</b> ${tMs(R.desde) <= ya ? `el viento ${delRumbo(R.rumbo)} seguiría` : `se espera viento ${delRumbo(R.rumbo)} desde ${cu(R.desde)}`} `
         + `${R.abierta ? "al menos " : ""}hasta ${tMs(R.desde) > ya && R.desde.slice(0, 10) === R.hasta.slice(0, 10) ? hr(R.hasta) : cu(R.hasta)}. Son ${R.abierta ? "" : "unas "}${R.horas} h seguidas${R.abierta ? " o más" : ""}${tMs(R.desde) <= ya ? " en total" : ""}, a unos ${kmh(R.kn)} km/h. `
-        + (R.horas >= RIBER_HORAS ? "Es bastante, pero lo más común es que con un viento así el agua no llegue a 2,90 m."
+        + (R.horas >= RIBER_HORAS ? veces(R)
           : R.abierta ? "Puede durar más: ahí termina el pronóstico." : "Es poco: casi todas las crecidas grandes tuvieron 10 h o más.");
     const ME = VIE.medido;
     if (ME && ya - tMs(ME.hasta) < 4 * 36e5)
       hM = `<b>A las ${hhmm(ME.hasta)} h:</b> ${ME.horas ? `${ME.tope ? "más de" : "unas"} ${ME.horas} h soplando del sudeste.` : "no hay sudeste sostenido."}`;
     const pl = VIE.pleamares.find(x => tMs(x[0]) > ya);
-    if (pl) hA = `<b>La próxima (${diaCorto(pl[0])} h):</b> ${pl[1]}.`;
+    if (pl) hA = `<b>La próxima marea alta, ${cu(pl[0])}${pl[0].slice(14, 16) === "00" ? "" : ":" + pl[0].slice(14, 16)}:</b> ${{alta: "de las más altas", baja: "de las más bajas"}[pl[1]] || "de altura media"}.`;
   }
   const L = [
-    ["💨", `<b>Cuántas horas seguidas sopla del sudeste</b><small>Ese viento empuja el agua hacia Tigre. No alcanza con una ráfaga: 39 de las 41 crecidas de 2,90 m o más
-      tuvieron 10 h o más seguidas. Pero de cada 10 veces que sopló así, solo 1 llegó a 2,90.</small>${hoy(hV)}`],
+    ["💨", `<b>Cuántas horas seguidas sopla del sudeste</b><small>Ese viento empuja el agua hacia Tigre. Para una crecida grande tienen que juntarse <b>muchas horas y fuerza</b>:
+      39 de las 41 de 2,90 m o más tuvieron 10 h o más seguidas, pero con viento moderado esas horas casi nunca alcanzaron.</small>${hoy(hV)}`],
     ["⏱️", `<b>Cuántas horas lleva el sudeste</b><small>Es aproximado.</small>${hoy(hM)}`],
     ["🔄", `<b>Cuándo afloja o cambia</b><small><b>Cambia el viento y el agua puede seguir subiendo</b>: la ola que ya venía empujada tarda en llegar. Casi la mitad de las veces
       (27 de 57) subió 10 cm o más después del cambio, con el pico unas 4 h más tarde. A las 12 h, casi siempre ya había bajado.</small>`],
@@ -840,7 +851,7 @@ function ribereMini() {
       <span><b>Lo que mira un ribereño (NyC)</b><span class="d">Viento, marea y qué aprendimos midiendo</span></span><span class="fl">›</span></summary>
     <div class="cont riber">
     ${L.map(([i, t]) => `<div class="rb"><span class="i">${i}</span><span>${t}</span></div>`).join("")}
-    ${riberFuentes()}</div></details>`;
+    ${riberFuentes(TABLA_VIENTO)}</div></details>`;
 }
 
 function panorama(P) {
