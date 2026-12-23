@@ -2,7 +2,7 @@
 window.VIGIA = {
  "ejemplo": false,
  "version": 1,
- "actualizado": "2026-12-23T07:00",
+ "actualizado": "2026-12-23T07:35",
  "referencia": "San Fernando",
  "nivel": "normal",
  "ocurriendo": false,
@@ -25,7 +25,7 @@ window.VIGIA = {
  "senal_ina": "fuerte",
  "avisos_memoria": null,
  "pron_memoria": {
-  "leido": "2026-12-22T19:35",
+  "leido": "2026-12-23T07:35",
   "manual": true
  },
  "fuentes": {
@@ -38,13 +38,13 @@ window.VIGIA = {
  "ultima_lectura": {
   "Pronóstico SHN": "2026-12-15T15:00",
   "Avisos SHN": "2026-12-15T15:00",
-  "Alturas SHN": "2026-12-23T07:00",
-  "Modelo SHN": "2026-12-23T07:00",
-  "Ríos INA": "2026-12-23T07:00"
+  "Alturas SHN": "2026-12-23T07:35",
+  "Modelo SHN": "2026-12-23T07:35",
+  "Ríos INA": "2026-12-23T07:35"
  },
  "modelo": {
   "inicializado": "2026-12-22T21:00",
-  "horas": 10.0,
+  "horas": 10.6,
   "usado": true,
   "atrasado": false,
   "vigente": true
@@ -62,25 +62,25 @@ window.VIGIA = {
  "dias": [
   {
    "fecha": "2026-12-23",
-   "hora": "06:00",
-   "pico": 1.5,
-   "eff": 1.5,
-   "fuente": "SHN",
+   "hora": "07:00",
+   "pico": 1.43,
+   "eff": 1.43,
+   "fuente": "modelo",
    "plazo_h": 0.0,
-   "margen": 0.15,
+   "margen": 0.23,
    "etiqueta": null,
    "evento": "-",
    "compuesto": false,
    "parcial": false,
-   "cola": false,
+   "cola": true,
    "prob": {
     "2.40": 0,
     "2.50": 0,
     "2.90": 0
    },
    "rango": [
-    1.31,
-    1.69
+    1.14,
+    1.72
    ],
    "ina": {
     "pico": 1.54,
@@ -96,7 +96,7 @@ window.VIGIA = {
    "pico": 1.23,
    "eff": 1.23,
    "fuente": "modelo",
-   "plazo_h": 37.0,
+   "plazo_h": 36.4,
    "margen": 0.39,
    "etiqueta": null,
    "evento": "-",
@@ -126,7 +126,7 @@ window.VIGIA = {
    "pico": 1.57,
    "eff": 1.57,
    "fuente": "modelo",
-   "plazo_h": 62.0,
+   "plazo_h": 61.4,
    "margen": 0.41,
    "etiqueta": null,
    "evento": "-",
@@ -156,7 +156,7 @@ window.VIGIA = {
    "pico": 1.69,
    "eff": 1.69,
    "fuente": "modelo",
-   "plazo_h": 72.0,
+   "plazo_h": 71.4,
    "margen": 0.44,
    "etiqueta": null,
    "evento": "-",
