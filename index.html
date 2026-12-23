@@ -812,9 +812,13 @@ function ribereMini() {
   let hV = "", hM = "", hA = "";
   if (VIE) {
     const R = VIE.rachas.filter(x => tMs(x.hasta) > ya).sort((a, b) => b.horas - a.horas)[0];
-    hV = !R ? `<b>Próximos días:</b> no se espera viento así.`
-      : `<b>Próximos días:</b> lo más largo es de ${R.abierta ? "al menos " : ""}${R.horas} h ${delRumbo(R.rumbo)}, a unos ${kmh(R.kn)} km/h (${diaCorto(R.desde)} a ${R.desde.slice(0, 10) === R.hasta.slice(0, 10) ? hhmm(R.hasta) : diaCorto(R.hasta)}). `
-        + (R.horas >= RIBER_HORAS ? "Llega a las 10 h, pero eso solo no alcanza para una crecida grande." : R.abierta ? "Puede seguir: ahí termina el pronóstico." : "No llega a las 10 h.");
+    // (v42) Sin "llega a las 10 h": se leía como una hora del reloj. "Lo más común es que no llegue": llegaron 43 de 420 rachas medidas de 10 h o más (RESULTADOS.md).
+    const hr = t => `${+t.slice(11, 13) === 1 ? "la" : "las"} ${+t.slice(11, 13)}`, cu = t => `${elDia(t.slice(0, 10))} a ${hr(t)}`;
+    hV = !R ? `<b>Próximos días:</b> no se espera viento sostenido del sudeste.`
+      : `<b>Próximos días:</b> ${tMs(R.desde) <= ya ? `el viento ${delRumbo(R.rumbo)} seguiría` : `se espera viento ${delRumbo(R.rumbo)} desde ${cu(R.desde)}`} `
+        + `${R.abierta ? "al menos " : ""}hasta ${tMs(R.desde) > ya && R.desde.slice(0, 10) === R.hasta.slice(0, 10) ? hr(R.hasta) : cu(R.hasta)}. Son ${R.abierta ? "" : "unas "}${R.horas} h seguidas${R.abierta ? " o más" : ""}${tMs(R.desde) <= ya ? " en total" : ""}, a unos ${kmh(R.kn)} km/h. `
+        + (R.horas >= RIBER_HORAS ? "Es bastante, pero lo más común es que con un viento así el agua no llegue a 2,90 m."
+          : R.abierta ? "Puede durar más: ahí termina el pronóstico." : "Es poco: casi todas las crecidas grandes tuvieron 10 h o más.");
     const ME = VIE.medido;
     if (ME && ya - tMs(ME.hasta) < 4 * 36e5)
       hM = `<b>A las ${hhmm(ME.hasta)} h:</b> ${ME.horas ? `${ME.tope ? "más de" : "unas"} ${ME.horas} h soplando del sudeste.` : "no hay sudeste sostenido."}`;
