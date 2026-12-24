@@ -2,7 +2,7 @@
 window.VIGIA = {
  "ejemplo": false,
  "version": 1,
- "actualizado": "2026-12-23T22:00",
+ "actualizado": "2026-12-23T23:00",
  "referencia": "San Fernando",
  "nivel": "normal",
  "ocurriendo": false,
@@ -12,15 +12,15 @@ window.VIGIA = {
   "alerta": 2.9
  },
  "ultima_real": {
-  "hora": "2026-12-23T20:45",
-  "altura": 1.1,
+  "hora": "2026-12-23T21:45",
+  "altura": 0.98,
   "fresco": true,
   "fuente": "INA"
  },
  "medido_hoy": {
   "hora": "2026-12-23T17:45",
   "altura": 1.49,
-  "lecturas": 21
+  "lecturas": 22
  },
  "senal_ina": "fuerte",
  "avisos_memoria": null,
@@ -38,13 +38,13 @@ window.VIGIA = {
  "ultima_lectura": {
   "Pronóstico SHN": "2026-12-15T15:00",
   "Avisos SHN": "2026-12-15T15:00",
-  "Alturas SHN": "2026-12-23T22:00",
-  "Modelo SHN": "2026-12-23T22:00",
-  "Ríos INA": "2026-12-23T22:00"
+  "Alturas SHN": "2026-12-23T23:00",
+  "Modelo SHN": "2026-12-23T23:00",
+  "Ríos INA": "2026-12-23T23:00"
  },
  "modelo": {
-  "inicializado": "2026-12-23T09:00",
-  "horas": 13.0,
+  "inicializado": "2026-12-23T15:00",
+  "horas": 8.0,
   "usado": true,
   "atrasado": false,
   "vigente": true
@@ -62,12 +62,12 @@ window.VIGIA = {
  "dias": [
   {
    "fecha": "2026-12-23",
-   "hora": "21:00",
-   "pico": 1.02,
-   "eff": 1.02,
+   "hora": "22:00",
+   "pico": 0.91,
+   "eff": 0.91,
    "fuente": "modelo",
    "plazo_h": 0.0,
-   "margen": 0.24,
+   "margen": 0.2,
    "etiqueta": null,
    "evento": "-",
    "compuesto": false,
@@ -79,8 +79,8 @@ window.VIGIA = {
     "2.90": 0
    },
    "rango": [
-    0.71,
-    1.33
+    0.65,
+    1.17
    ],
    "ina": {
     "pico": 1.33,
@@ -96,8 +96,8 @@ window.VIGIA = {
    "pico": 1.1,
    "eff": 1.1,
    "fuente": "SHN",
-   "plazo_h": 9.5,
-   "margen": 0.22,
+   "plazo_h": 8.5,
+   "margen": 0.21,
    "etiqueta": null,
    "evento": "-",
    "compuesto": false,
@@ -109,8 +109,8 @@ window.VIGIA = {
     "2.90": 0
    },
    "rango": [
-    0.81,
-    1.39
+    0.82,
+    1.38
    ],
    "ina": {
     "pico": 1.25,
@@ -123,41 +123,11 @@ window.VIGIA = {
   {
    "fecha": "2026-12-25",
    "hora": "21:00",
-   "pico": 1.57,
-   "eff": 1.57,
+   "pico": 1.49,
+   "eff": 1.49,
    "fuente": "modelo",
-   "plazo_h": 47.0,
-   "margen": 0.4,
-   "etiqueta": null,
-   "evento": "-",
-   "compuesto": false,
-   "parcial": false,
-   "cola": false,
-   "prob": {
-    "2.40": 2,
-    "2.50": 1,
-    "2.90": 0
-   },
-   "rango": [
-    1.06,
-    2.08
-   ],
-   "ina": {
-    "pico": 1.7,
-    "hora": "2026-12-25T21:00",
-    "alto": 1.96,
-    "borde": false
-   },
-   "fuera_exp": false
-  },
-  {
-   "fecha": "2026-12-26",
-   "hora": "22:00",
-   "pico": 1.37,
-   "eff": 1.37,
-   "fuente": "modelo",
-   "plazo_h": 72.0,
-   "margen": 0.45,
+   "plazo_h": 46.0,
+   "margen": 0.39,
    "etiqueta": null,
    "evento": "-",
    "compuesto": false,
@@ -169,8 +139,38 @@ window.VIGIA = {
     "2.90": 0
    },
    "rango": [
-    0.79,
-    1.95
+    0.98,
+    2.0
+   ],
+   "ina": {
+    "pico": 1.7,
+    "hora": "2026-12-25T21:00",
+    "alto": 1.96,
+    "borde": false
+   },
+   "fuera_exp": false
+  },
+  {
+   "fecha": "2026-12-26",
+   "hora": "21:00",
+   "pico": 1.39,
+   "eff": 1.39,
+   "fuente": "modelo",
+   "plazo_h": 70.0,
+   "margen": 0.43,
+   "etiqueta": null,
+   "evento": "-",
+   "compuesto": false,
+   "parcial": false,
+   "cola": false,
+   "prob": {
+    "2.40": 1,
+    "2.50": 0,
+    "2.90": 0
+   },
+   "rango": [
+    0.84,
+    1.94
    ],
    "ina": {
     "pico": 1.54,
@@ -183,24 +183,24 @@ window.VIGIA = {
   {
    "fecha": "2026-12-27",
    "hora": "08:00",
-   "pico": 1.75,
-   "eff": 1.75,
+   "pico": 1.97,
+   "eff": 1.97,
    "fuente": "modelo",
-   "plazo_h": 82.0,
-   "margen": 0.48,
+   "plazo_h": 81.0,
+   "margen": 0.46,
    "etiqueta": null,
    "evento": "-",
    "compuesto": false,
    "parcial": true,
    "cola": false,
    "prob": {
-    "2.40": 9,
-    "2.50": 6,
-    "2.90": 1
+    "2.40": 17,
+    "2.50": 12,
+    "2.90": 2
    },
    "rango": [
-    1.14,
-    2.36
+    1.38,
+    2.56
    ],
    "ina": {
     "pico": 1.69,
@@ -577,8 +577,8 @@ window.VIGIA = {
  "bajante": {
   "ref": 0.4,
   "ahora": {
-   "hora": "2026-12-23T20:45",
-   "altura": 1.1,
+   "hora": "2026-12-23T21:45",
+   "altura": 0.98,
    "va": "bajando"
   },
   "medidas_hoy": [
@@ -595,7 +595,7 @@ window.VIGIA = {
    {
     "t": "2026-12-24T05:00",
     "t_mod": "2026-12-24T02:00",
-    "altura": 0.68,
+    "altura": 0.65,
     "fuente": "modelo",
     "corr_h": 3.0,
     "plazo": 1,
@@ -604,35 +604,54 @@ window.VIGIA = {
     "chance": 0,
     "n": 88,
     "rango": [
-     0.55,
-     0.96
+     0.52,
+     0.93
     ],
-    "mas_bajo": 0.47,
+    "mas_bajo": 0.44,
     "en_curso": false,
     "bajo_ref": false
    },
    {
     "t": "2026-12-24T17:00",
     "t_mod": "2026-12-24T14:00",
-    "altura": 0.53,
+    "altura": 0.55,
     "fuente": "modelo",
     "corr_h": 3.0,
     "plazo": 1,
     "sin_corr": false,
     "ancla": null,
-    "chance": 10,
+    "chance": 8,
     "n": 88,
     "rango": [
-     0.4,
-     0.81
+     0.42,
+     0.83
     ],
-    "mas_bajo": 0.32,
+    "mas_bajo": 0.34,
     "en_curso": false,
     "bajo_ref": true
    },
    {
     "t": "2026-12-25T06:00",
     "t_mod": "2026-12-25T03:00",
+    "altura": 0.66,
+    "fuente": "modelo",
+    "corr_h": 3.0,
+    "plazo": 2,
+    "sin_corr": false,
+    "ancla": null,
+    "chance": 0,
+    "n": 71,
+    "rango": [
+     0.57,
+     0.94
+    ],
+    "mas_bajo": 0.43,
+    "en_curso": false,
+    "bajo_ref": false
+   },
+   {
+    "t": "2026-12-25T17:00",
+    "t_mod": "2026-12-25T14:00",
     "altura": 0.7,
     "fuente": "modelo",
     "corr_h": 3.0,
@@ -650,28 +669,9 @@ window.VIGIA = {
     "bajo_ref": false
    },
    {
-    "t": "2026-12-25T18:00",
-    "t_mod": "2026-12-25T15:00",
-    "altura": 0.8,
-    "fuente": "modelo",
-    "corr_h": 3.0,
-    "plazo": 2,
-    "sin_corr": false,
-    "ancla": null,
-    "chance": 0,
-    "n": 71,
-    "rango": [
-     0.71,
-     1.08
-    ],
-    "mas_bajo": 0.57,
-    "en_curso": false,
-    "bajo_ref": false
-   },
-   {
-    "t": "2026-12-26T06:00",
-    "t_mod": "2026-12-26T03:00",
-    "altura": 0.83,
+    "t": "2026-12-26T07:00",
+    "t_mod": "2026-12-26T04:00",
+    "altura": 0.74,
     "fuente": "modelo",
     "corr_h": 3.0,
     "plazo": 3,
@@ -680,29 +680,29 @@ window.VIGIA = {
     "chance": 0,
     "n": 53,
     "rango": [
-     0.74,
-     1.15
+     0.65,
+     1.06
     ],
-    "mas_bajo": 0.54,
+    "mas_bajo": 0.45,
     "en_curso": false,
     "bajo_ref": false
    },
    {
     "t": "2026-12-26T19:00",
     "t_mod": "2026-12-26T16:00",
-    "altura": 0.54,
+    "altura": 0.66,
     "fuente": "modelo",
     "corr_h": 3.0,
     "plazo": 3,
     "sin_corr": false,
     "ancla": null,
-    "chance": 6,
+    "chance": 4,
     "n": 53,
     "rango": [
-     0.45,
-     0.86
+     0.57,
+     0.98
     ],
-    "mas_bajo": 0.25,
+    "mas_bajo": 0.37,
     "en_curso": false,
     "bajo_ref": true
    }
