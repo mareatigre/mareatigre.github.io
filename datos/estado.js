@@ -2,7 +2,7 @@
 window.VIGIA = {
  "ejemplo": false,
  "version": 1,
- "actualizado": "2026-12-26T22:00",
+ "actualizado": "2026-12-26T23:00",
  "referencia": "San Fernando",
  "nivel": "normal",
  "ocurriendo": false,
@@ -41,13 +41,13 @@ window.VIGIA = {
  "ultima_lectura": {
   "Pronóstico SHN": "2026-12-15T15:00",
   "Avisos SHN": "2026-12-15T15:00",
-  "Alturas SHN": "2026-12-26T22:00",
-  "Modelo SHN": "2026-12-26T22:00",
-  "Ríos INA": "2026-12-26T22:00"
+  "Alturas SHN": "2026-12-26T23:00",
+  "Modelo SHN": "2026-12-26T23:00",
+  "Ríos INA": "2026-12-26T23:00"
  },
  "modelo": {
   "inicializado": "2026-12-26T15:00",
-  "horas": 7.0,
+  "horas": 8.0,
   "usado": true,
   "atrasado": false,
   "vigente": true
@@ -69,21 +69,21 @@ window.VIGIA = {
    "pico": 2.2,
    "eff": 2.2,
    "fuente": "SHN",
-   "plazo_h": 1.0,
-   "margen": 0.16,
+   "plazo_h": 0.0,
+   "margen": 0.15,
    "etiqueta": null,
    "evento": "-",
    "compuesto": false,
    "parcial": false,
    "cola": false,
    "prob": {
-    "2.40": 10,
-    "2.50": 3,
+    "2.40": 9,
+    "2.50": 2,
     "2.90": 0
    },
    "rango": [
-    2.0,
-    2.4
+    2.01,
+    2.39
    ],
    "ina": {
     "pico": 1.78,
@@ -99,7 +99,7 @@ window.VIGIA = {
    "pico": 2.21,
    "eff": 2.21,
    "fuente": "modelo",
-   "plazo_h": 25.0,
+   "plazo_h": 24.0,
    "margen": 0.36,
    "etiqueta": null,
    "evento": "-",
@@ -129,7 +129,7 @@ window.VIGIA = {
    "pico": 2.03,
    "eff": 2.03,
    "fuente": "modelo",
-   "plazo_h": 26.0,
+   "plazo_h": 25.0,
    "margen": 0.36,
    "etiqueta": null,
    "evento": "-",
@@ -159,7 +159,7 @@ window.VIGIA = {
    "pico": 1.22,
    "eff": 1.22,
    "fuente": "modelo",
-   "plazo_h": 50.0,
+   "plazo_h": 49.0,
    "margen": 0.4,
    "etiqueta": null,
    "evento": "-",
@@ -189,7 +189,7 @@ window.VIGIA = {
    "pico": 1.33,
    "eff": 1.33,
    "fuente": "modelo",
-   "plazo_h": 89.0,
+   "plazo_h": 88.0,
    "margen": 0.48,
    "etiqueta": null,
    "evento": "-",
@@ -773,7 +773,7 @@ window.VIGIA = {
    "hora": 3.0,
    "prom_1d": 0.1,
    "peor_1d": -0.21,
-   "n_1d": 81,
+   "n_1d": 82,
    "dias": 7
   },
   "se_movio": [
