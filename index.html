@@ -132,6 +132,7 @@ window.EN_ONDA = (() => { const v = new URLSearchParams(location.search).has("ej
 .veredicto.corto{padding:8px 13px;text-align:left} .veredicto.corto .titulo{font-size:17px;margin:0 0 2px} .veredicto.corto .ic{font-size:18px}
 .veredicto.corto .cu{font-size:14.5px;line-height:1.3} .veredicto.corto .cu .al{font-size:17px} .veredicto.corto .cu .ti{display:inline;font-size:13px}
 .veredicto.corto .chs{font-size:13.5px;margin:2px 0 0} .veredicto.corto>.ti{font-size:13px;margin-top:1px}
+.veredicto.corto>.ti.otro{margin-top:5px;padding-top:5px;border-top:1px solid var(--line);color:var(--ink);font-size:14px}
 .veredicto.corto .ahora{margin-top:2px;font-size:13.5px} .veredicto.corto .mas{margin-top:0;font-size:13.5px}
 .veredicto.corto{position:relative} .veredicto.corto .titulo{padding-right:92px}
 .veredicto.corto .fila{margin-top:2px} .veredicto.corto .fila .chs{margin:0}
@@ -468,6 +469,15 @@ function chancesCortas(d) {
   // (v24) Más corto para que el cartel entre en menos alto: "<1 % de pasar 2,50 m · 3 % de 2,90 m".
   return us.filter(u => prob(d, u) != null).map((u, i) => `<b>${pct(prob(d, u))}</b> de ${i ? "" : "pasar "}${m2(u)}`).join(" · ");
 }
+// (v44, 27/12, Fernando) Si lo más alto es OTRO día, cada marea lleva sus porcentajes, con el nombre del día adelante.
+// Antes iban solo los del primer aviso, debajo de "Lo más alto: jueves 3,40 m": el 1 % de hoy se leía como el del jueves (84 %).
+// Primer aviso: con la escalera, una sola altura (la primera por encima de lo previsto). Lo más alto: las dos primeras columnas
+// (un margen abajo del pico y el pico). Sin escalera, aviso y alerta para los dos. Son los mismos d.prob: no hay cuentas nuevas.
+function chancesDe(d, esMax) {
+  const us = !V.escalera ? [V.umbrales.aviso, V.umbrales.alerta] : esMax ? COLS.slice(0, 2) : COLS.filter(u => u > d.eff).slice(0, 1);
+  const L = us.filter(u => prob(d, u) != null).map((u, i) => `<b>${pct(prob(d, u))}</b> de ${i ? "" : "pasar "}${m2(u)}`);
+  return L.length ? `${nomDia(d.fecha)}: ${L.join(" · ")}` : "";
+}
 function veredictoArriba(hayPano) {
   const ahoraAca = hayPano ? "" : ahoraTxt;
   const d = V.nivel === "sin_datos" || V.nivel === "normal" || sinPron ? null : V.dias.filter(x => !x.cola && nivelDia(x) === V.nivel)[0];
@@ -475,15 +485,18 @@ function veredictoArriba(hayPano) {
     <div class="icono">${nv.ico}</div><div><div class="titulo">${nv.titulo}</div><div class="bajada">${bajada}</div>
     ${V.ocurriendo ? "" : ahoraAca}</div></section>` + cajaAlerta();
   const fx = fueraExp(d);
-  const ch = fx ? "" : chancesCortas(d);
-  const masAlto = max && max !== d && !tapado(max) ? `Lo más alto: ${nomDia(max.fecha).toLowerCase()} ${max.hora} h, ${m2(fueraExp(max) ? max.pico : max.eff)}${max.fuente === "SHN" ? "" : " (modelo)"}` : "";
+  const otro = !!(max && max !== d && !tapado(max));
+  const chHoy = otro && !fx ? chancesDe(d, false) : "";
+  const ch = !otro ? (fx ? "" : chancesCortas(d)) : fueraExp(max) ? "Sin porcentaje: es más alto que todo lo que pudimos comparar" : chancesDe(max, true);
+  const masAlto = otro ? `Lo más alto: ${nomDia(max.fecha).toLowerCase()} ${max.hora} h, ${m2(fueraExp(max) ? max.pico : max.eff)}${max.fuente === "SHN" ? "" : " (modelo)"}` : "";
   const mas = [extrasDe(d), fx ? notaFueraExp(d) : "", fx && d.ina ? textoIna(d) : "", fx ? notaRioFx(d) : "", otrosPronos(d)]
     .filter(Boolean).map(x => `<p class="chico">${x}</p>`).join("") + amarillosAltos(d);
   return `<section class="veredicto corto n-${clase}">
     <div class="titulo"><span class="ic">${nv.ico}</span> ${nv.titulo}</div>
     <div class="cu"><b>${nomDia(d.fecha)} ${d.hora} h</b> · <b class="al">${fx ? "modelo " : ""}${m2(fx ? d.pico : d.eff)}</b> en San Fernando
       <span class="ti">· Tigre ~${horaTigre(d.hora)}</span></div>
-    ${masAlto ? `<div class="ti">${masAlto}</div>` : ""}
+    ${chHoy ? `<div class="chs">${chHoy}</div>` : ""}
+    ${masAlto ? `<div class="ti otro">${masAlto}</div>` : ""}
     ${ahoraAca}
     <div class="fila">${ch ? `<div class="chs">${ch}</div>` : ""}
     <details class="mas"><summary>Más datos ›</summary><div class="izq">${mas}
