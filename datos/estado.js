@@ -2,7 +2,7 @@
 window.VIGIA = {
  "ejemplo": false,
  "version": 1,
- "actualizado": "2026-12-28T14:00",
+ "actualizado": "2026-12-28T15:00",
  "referencia": "San Fernando",
  "nivel": "posible",
  "ocurriendo": false,
@@ -11,18 +11,13 @@ window.VIGIA = {
   "aviso": 2.5,
   "alerta": 2.9
  },
- "ultima_real": {
-  "hora": "2026-12-28T12:45",
-  "altura": 1.03,
-  "fresco": true,
-  "fuente": "INA"
- },
+ "ultima_real": null,
  "medido_hoy": {
   "hora": "2026-12-28T00:45",
   "altura": 2.16,
   "lecturas": 13
  },
- "senal_ina": "fuerte",
+ "senal_ina": null,
  "avisos_memoria": {
   "leido": "2026-12-27T19:35",
   "manual": true
@@ -34,32 +29,25 @@ window.VIGIA = {
  "fuentes": {
   "Pronóstico SHN": false,
   "Avisos SHN": false,
-  "Alturas SHN": true,
+  "Alturas SHN": false,
   "Modelo SHN": true,
-  "Ríos INA": true
+  "Ríos INA": false
  },
  "ultima_lectura": {
   "Pronóstico SHN": "2026-12-15T15:00",
   "Avisos SHN": "2026-12-15T15:00",
   "Alturas SHN": "2026-12-28T14:00",
-  "Modelo SHN": "2026-12-28T14:00",
+  "Modelo SHN": "2026-12-28T15:00",
   "Ríos INA": "2026-12-28T14:00"
  },
  "modelo": {
   "inicializado": "2026-12-28T03:00",
-  "horas": 11.0,
+  "horas": 12.0,
   "usado": true,
   "atrasado": false,
   "vigente": true
  },
- "rio": {
-  "estacion": "Rosario",
-  "nivel": 4.89,
-  "tendencia": 0.003,
-  "ajuste": 0.0,
-  "umbral": 5.0,
-  "eta_dias": 38.50000000000093
- },
+ "rio": null,
  "escalera": {
   "centro": 3.3,
   "paso": 0.4,
@@ -78,7 +66,7 @@ window.VIGIA = {
    "pico": 1.16,
    "eff": 1.16,
    "fuente": "modelo",
-   "plazo_h": 9.0,
+   "plazo_h": 8.0,
    "margen": 0.31,
    "etiqueta": null,
    "evento": "-",
@@ -95,12 +83,6 @@ window.VIGIA = {
     0.76,
     1.56
    ],
-   "ina": {
-    "pico": 1.51,
-    "hora": "2026-12-29T00:00",
-    "alto": 1.81,
-    "borde": false
-   },
    "fuera_exp": false
   },
   {
@@ -109,8 +91,8 @@ window.VIGIA = {
    "pico": 1.5,
    "eff": 1.5,
    "fuente": "SHN",
-   "plazo_h": 10.0,
-   "margen": 0.23,
+   "plazo_h": 9.0,
+   "margen": 0.22,
    "etiqueta": null,
    "evento": "-",
    "compuesto": false,
@@ -123,15 +105,9 @@ window.VIGIA = {
     "4.10": 0
    },
    "rango": [
-    1.21,
-    1.79
+    1.22,
+    1.78
    ],
-   "ina": {
-    "pico": 1.51,
-    "hora": "2026-12-29T00:00",
-    "alto": 1.81,
-    "borde": false
-   },
    "fuera_exp": false
   },
   {
@@ -140,11 +116,11 @@ window.VIGIA = {
    "pico": 3.04,
    "eff": 3.04,
    "fuente": "modelo",
-   "plazo_h": 57.0,
+   "plazo_h": 56.0,
    "margen": 0.41,
    "etiqueta": "posible",
-   "evento": "posible comp.",
-   "compuesto": true,
+   "evento": "posible",
+   "compuesto": false,
    "parcial": false,
    "cola": false,
    "prob": {
@@ -157,12 +133,6 @@ window.VIGIA = {
     2.52,
     3.56
    ],
-   "ina": {
-    "pico": 3.82,
-    "hora": "2026-12-31T01:00",
-    "alto": 4.12,
-    "borde": false
-   },
    "fuera_exp": false
   },
   {
@@ -171,11 +141,11 @@ window.VIGIA = {
    "pico": 3.31,
    "eff": 3.31,
    "fuente": "modelo",
-   "plazo_h": 59.0,
+   "plazo_h": 58.0,
    "margen": 0.41,
    "etiqueta": "posible",
-   "evento": "posible comp.",
-   "compuesto": true,
+   "evento": "posible",
+   "compuesto": false,
    "parcial": false,
    "cola": false,
    "prob": {
@@ -188,12 +158,6 @@ window.VIGIA = {
     2.79,
     3.83
    ],
-   "ina": {
-    "pico": 3.82,
-    "hora": "2026-12-31T01:00",
-    "alto": 4.12,
-    "borde": false
-   },
    "fuera_exp": false
   },
   {
@@ -202,7 +166,7 @@ window.VIGIA = {
    "pico": 1.69,
    "eff": 1.69,
    "fuente": "modelo",
-   "plazo_h": 84.0,
+   "plazo_h": 83.0,
    "margen": 0.48,
    "etiqueta": null,
    "evento": "-",
@@ -219,12 +183,6 @@ window.VIGIA = {
     1.08,
     2.3
    ],
-   "ina": {
-    "pico": 0.94,
-    "hora": "2026-12-31T21:00",
-    "alto": 1.24,
-    "borde": true
-   },
    "fuera_exp": false
   }
  ],
@@ -608,14 +566,7 @@ window.VIGIA = {
   "max_previsto": 3.91,
   "max_previsto_pico": "2026-12-03T00:45"
  },
- "ina_prono": {
-  "emitido": "2026-12-27T21:00",
-  "hasta": "2026-12-31T21:00",
-  "pico": 3.82,
-  "hora": "2026-12-31T01:00",
-  "alto": 4.12,
-  "percentil": 95
- },
+ "ina_prono": null,
  "bajante": {
   "ref": 0.4,
   "ahora": {
