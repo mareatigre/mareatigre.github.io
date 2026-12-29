@@ -881,31 +881,32 @@ function oyarvideCaja() {
     .filter(x => tMs(x.t) > ya && tMs(x.t) - ya <= OY_ANTES_H * 36e5).sort((a, b) => b.h - a.h);
   const pico = picos[0], vieja = !o || ya - tMs(o.t) > OY_VIEJO_H * 36e5, ola = !vieja && o.extra >= OY_MIN;
   if (!pico && !(ola && o.alto >= V.umbrales.compuesto)) return "";
+  // (v45b, 29/12, Fernando) "Río afuera" y no "Oyarvide": acá cerca hay una isla con ese nombre y confunde. El nombre va solo en "De dónde sale".
   let c;
-  if (vieja) c = `<p>⏸️ Sin lectura nueva de Oyarvide${o ? ` (la última, ${cuando(o.t)})` : ""}. Mirala en <a href="${URL_ALTURAS}">Hidrografía</a>.</p>`;
+  if (vieja) c = `<p>⏸️ No tenemos una medición nueva de río afuera${o ? ` (la última, ${cuando(o.t)})` : ""}. Mirá las <a href="${URL_ALTURAS}">alturas en Hidrografía</a>.</p>`;
   else {
-    const cm = Math.round(o.extra * 100);
-    const est = `<p>A las ${hhmm(o.t)} h, Oyarvide estaba <b>${Math.abs(cm) < 3 ? "igual que" : `${Math.abs(cm)} cm ${cm > 0 ? "por encima de" : "por debajo de"}`} la marea astronómica</b>.</p>`;
-    if (!ola) c = est + `<p><b>Todavía no se ve venir la crecida por ahí.</b> Empezamos a contarla desde los 30 cm. No quiere decir que no venga.</p>`;
+    const cm = Math.round(o.extra * 100), tarde = pico && tMs(pico.t) > tMs(o.hasta);
+    if (!ola) c = `<p>Por lo observado río afuera a las ${hhmm(o.t)} h, <b>todavía no se ve venir la creciente</b>. No quiere decir que no venga.</p>`;
     else {
       const med = DX && DX.real && DX.real.puntos ? DX.real.puntos.filter(p => tMs(p[0]) >= tMs(o.t)).reduce((a, p) => Math.max(a, p[1]), -9) : -9;
-      const sube = o.t_est === o.hasta;
-      c = est + `<p>En San Fernando, lo más alto hasta las ${hhmm(o.hasta)} h sería:</p><div class="oyr">${r5(o.bajo)} a ${r5(o.alto)}</div>`
-        + (o.prob ? `<p>Chance de pasar <b>2,50 m: ${pctOy(o.prob["2.50"])}</b> · <b>2,90 m: ${pctOy(o.prob["2.90"])}</b></p>`
-          : `<p><b>Sin porcentaje:</b> es más alto que casi todo lo que pudimos comparar. En la única crecida así, la cuenta dio hasta 30 cm de más.</p>`)
+      c = `<p>Por lo observado río afuera a las ${hhmm(o.t)} h, la creciente viene <b>${cm} cm por encima de la marea astronómica</b>.</p>
+        <p>Hasta las ${hhmm(o.hasta)} h, en San Fernando llegaría a:</p><div class="oyr">${r5(o.bajo).replace(" m", "")} a ${r5(o.alto)}</div>`
+        + (o.prob ? `<p>Chance de pasar 2,50 m: <b>${pctOy(o.prob["2.50"])}</b><br>Chance de pasar 2,90 m: <b>${pctOy(o.prob["2.90"])}</b></p>`
+          : `<p>Es más alto que casi todo lo que pudimos comparar: tomalo con cuidado.</p>`)
         + (med > o.alto ? `<p><b>Ojo: el agua ya pasó esta estimación</b> (${m2(med)}).</p>` : "")
-        + (sube ? `<p><b>A esa hora todavía estaría subiendo</b>: puede llegar más alto después.</p>` : "");
+        + (o.t_est === o.hasta && !tarde ? `<p><b>Después puede seguir subiendo.</b></p>` : "");
     }
-    if (pico && tMs(pico.t) > tMs(o.hasta)) c += `<p><b>El pico previsto es más tarde</b> (${diaCorto(pico.t)} h, ${m2(pico.h)}): esto todavía no lo alcanza a ver.</p>`;
+    if (tarde) c += `<p><b>El pico previsto es más tarde:</b> ${diaCorto(pico.t)} h, ${m2(pico.h)}.</p>`;
   }
-  return `<section class="card oyar"><h2>Oyarvide avisa antes</h2>
-    <p class="chico mut">Está río afuera: lo que crece ahí llega a San Fernando unas 5 h después, y a Tigre una hora más tarde.</p>${c}
-    <p class="chico mut">Es una estimación nuestra. Manda el pronóstico del SHN.</p>
+  return `<section class="card oyar"><h2>Lo que viene de río afuera</h2>${c}
+    <p class="chico mut">Llega a San Fernando unas 5 h después, y a Tigre una hora más tarde. Es una estimación nuestra: manda el pronóstico del SHN.</p>
     <details class="plegable"><summary>De dónde sale ›</summary>
-      <p class="chico">Miramos cuánto supera el agua a la <b>marea astronómica</b> (la de la Luna y el Sol). Que Oyarvide suba no alcanza: sube dos veces por día.</p>
-      <p class="chico">La cuenta sale de un año entero (2012) de alturas de Oyarvide y Buenos Aires, y la probamos con San Fernando de octubre a diciembre de 2026.
-        El rango se cumplió 8 de cada 10 veces en 2012. Mira solo las 6 h siguientes a la lectura; el cartel de arriba mira el pico entero, por eso los porcentajes pueden no coincidir.</p>
-      <p class="chico"><b>Qué puede fallar:</b> hubo pocas crecidas grandes para comparar; en las de 2026 los porcentajes altos quedaron algo exagerados. Si el viento cambia de golpe, o la crecida se forma más adentro, Oyarvide no lo muestra.</p></details></section>`;
+      <p class="chico">“Río afuera” es la torre Oyarvide, donde mide Hidrografía en medio del Río de la Plata. No es la isla Oyarvide, la del Delta.</p>
+      <p class="chico">La <b>marea astronómica</b> es la que producen solo la Luna y el Sol. Lo que el agua la supera es la creciente. Empezamos a contarla desde los 30 cm.</p>
+      <p class="chico">La cuenta sale de un año entero de alturas (2012), y la probamos con San Fernando de octubre a diciembre de 2026. En 2012 el rango se cumplió 8 de cada 10 veces.
+        Mira solo las 6 h siguientes a la medición; el cartel de arriba mira el pico entero, por eso los porcentajes pueden no coincidir.</p>
+      <p class="chico"><b>Qué puede fallar:</b> hubo pocas crecidas grandes para comparar. En las de 2026 los porcentajes altos quedaron algo exagerados, y en la única de más de 3 m (2012) la cuenta dio
+        hasta 30 cm de más. Si el viento cambia de golpe, o la creciente se forma más adentro, río afuera no se ve.</p></details></section>`;
 }
 
 function panorama(P) {
