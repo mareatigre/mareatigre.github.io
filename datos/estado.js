@@ -2,7 +2,7 @@
 window.VIGIA = {
  "ejemplo": false,
  "version": 1,
- "actualizado": "2026-12-29T13:00",
+ "actualizado": "2026-12-29T14:00",
  "referencia": "San Fernando",
  "nivel": "posible",
  "ocurriendo": false,
@@ -41,21 +41,21 @@ window.VIGIA = {
  "ultima_lectura": {
   "Pronóstico SHN": "2026-12-15T15:00",
   "Avisos SHN": "2026-12-15T15:00",
-  "Alturas SHN": "2026-12-29T13:00",
-  "Modelo SHN": "2026-12-29T13:00",
-  "Ríos INA": "2026-12-29T13:00"
+  "Alturas SHN": "2026-12-29T14:00",
+  "Modelo SHN": "2026-12-29T14:00",
+  "Ríos INA": "2026-12-29T14:00"
  },
  "modelo": {
   "inicializado": "2026-12-29T03:00",
-  "horas": 10.0,
+  "horas": 11.0,
   "usado": true,
   "atrasado": false,
   "vigente": true
  },
  "rio": {
   "estacion": "Rosario",
-  "nivel": 5.05,
-  "tendencia": 0.023,
+  "nivel": 5.09,
+  "tendencia": 0.029,
   "ajuste": 0.0,
   "umbral": 5.0,
   "eta_dias": null
@@ -78,7 +78,7 @@ window.VIGIA = {
    "pico": 0.61,
    "eff": 0.61,
    "fuente": "modelo",
-   "plazo_h": 10.0,
+   "plazo_h": 9.0,
    "margen": 0.31,
    "etiqueta": null,
    "evento": "-",
@@ -109,7 +109,7 @@ window.VIGIA = {
    "pico": 3.08,
    "eff": 3.08,
    "fuente": "modelo",
-   "plazo_h": 34.0,
+   "plazo_h": 33.0,
    "margen": 0.39,
    "etiqueta": "posible",
    "evento": "posible comp.",
@@ -140,7 +140,7 @@ window.VIGIA = {
    "pico": 3.29,
    "eff": 3.29,
    "fuente": "modelo",
-   "plazo_h": 36.0,
+   "plazo_h": 35.0,
    "margen": 0.39,
    "etiqueta": "posible",
    "evento": "posible comp.",
@@ -171,7 +171,7 @@ window.VIGIA = {
    "pico": 1.73,
    "eff": 1.73,
    "fuente": "modelo",
-   "plazo_h": 61.0,
+   "plazo_h": 60.0,
    "margen": 0.41,
    "etiqueta": null,
    "evento": "-",
@@ -202,7 +202,7 @@ window.VIGIA = {
    "pico": 2.21,
    "eff": 2.21,
    "fuente": "modelo",
-   "plazo_h": 86.0,
+   "plazo_h": 85.0,
    "margen": 0.48,
    "etiqueta": null,
    "evento": "-",
@@ -636,7 +636,7 @@ window.VIGIA = {
      0.25
     ],
     "mas_bajo": -0.25,
-    "en_curso": false,
+    "en_curso": true,
     "bajo_ref": true
    },
    {
@@ -802,7 +802,7 @@ window.VIGIA = {
    "hora": 3.0,
    "prom_1d": 0.09,
    "peor_1d": -0.21,
-   "n_1d": 85,
+   "n_1d": 86,
    "dias": 7
   },
   "se_movio": [
