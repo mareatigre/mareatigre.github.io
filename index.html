@@ -50,6 +50,7 @@ window.EN_ONDA = (() => { const v = new URLSearchParams(location.search).has("ej
 /* (v33) Tarjeta "Lo que mira un ribereño" y renglón de la temperatura */
 .riber .rb{display:grid;grid-template-columns:26px 1fr;gap:2px 8px;padding:8px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.35}
 .riber .rb:first-of-type{border-top:0;padding-top:2px} .riber .rb .i{font-size:18px} .riber .rb small{display:block;font-size:13px;color:var(--ink2);margin-top:2px}
+.card.oyar{padding:12px 14px} .card.oyar h2{margin:0 0 4px} .card.oyar p{margin:6px 0} .oyr{font-size:26px;font-weight:700;line-height:1.2}
 .card.riber{padding:12px 14px} .card.riber h2{margin:0 0 4px}
 /* (v33b, Fernando) La temperatura, resaltada y en la misma línea del título. Si no entra (letra grande), baja un renglón. */
 .ahora-c .tit{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 6px;margin:0 0 2px} .ahora-c .tit h2{margin:0;white-space:nowrap}
@@ -867,6 +868,46 @@ function ribereMini() {
     ${riberFuentes(TABLA_VIENTO)}</div></details>`;
 }
 
+// (v45, 29/12, idea de Fernando) OYARVIDE AVISA ANTES: lo que pasa sobre la marea en Torre Oyarvide llega a San Fernando unas 5 h
+// después. La cuenta la hace buzon.py (función oyarvide); acá solo se muestra. Aparece si: a) Oyarvide tiene OY_MIN o más sobre la
+// marea y el rango llega a 2,40; o b) hay un pico previsto de 2,90 o más dentro de OY_ANTES_H. No cambia avisos, colores ni el cartel.
+const OY_MIN = 0.30, OY_ANTES_H = 24, OY_VIEJO_H = 3;   // 0,30 m: criterio de Enrique (meteorólogo). 24 y 3 h: elección, sin datos.
+const pctOy = p => p < 10 ? "menos de 10 %" : p > 90 ? "más de 90 %" : `${Math.round(p / 10) * 10} %`;   // de a 10: más fino sería mentira
+const r5 = x => m2(Math.round(x * 20) / 20);
+function oyarvideCaja() {
+  if (EJ) return "";
+  const o = window.ONDA && window.ONDA.oyarvide, ya = Date.now();
+  const picos = V.dias.filter(d => !d.cola && !tapado(d) && altFx(d) >= RIBER_MIN_M).map(d => ({t: d.fecha + "T" + d.hora, h: altFx(d)}))
+    .filter(x => tMs(x.t) > ya && tMs(x.t) - ya <= OY_ANTES_H * 36e5).sort((a, b) => b.h - a.h);
+  const pico = picos[0], vieja = !o || ya - tMs(o.t) > OY_VIEJO_H * 36e5, ola = !vieja && o.extra >= OY_MIN;
+  if (!pico && !(ola && o.alto >= V.umbrales.compuesto)) return "";
+  let c;
+  if (vieja) c = `<p>⏸️ Sin lectura nueva de Oyarvide${o ? ` (la última, ${cuando(o.t)})` : ""}. Mirala en <a href="${URL_ALTURAS}">Hidrografía</a>.</p>`;
+  else {
+    const cm = Math.round(o.extra * 100);
+    const est = `<p>A las ${hhmm(o.t)} h, Oyarvide estaba <b>${Math.abs(cm) < 3 ? "igual que" : `${Math.abs(cm)} cm ${cm > 0 ? "por encima de" : "por debajo de"}`} la marea astronómica</b>.</p>`;
+    if (!ola) c = est + `<p><b>Todavía no se ve venir la crecida por ahí.</b> Empezamos a contarla desde los 30 cm. No quiere decir que no venga.</p>`;
+    else {
+      const med = DX && DX.real && DX.real.puntos ? DX.real.puntos.filter(p => tMs(p[0]) >= tMs(o.t)).reduce((a, p) => Math.max(a, p[1]), -9) : -9;
+      const sube = o.t_est === o.hasta;
+      c = est + `<p>En San Fernando, lo más alto hasta las ${hhmm(o.hasta)} h sería:</p><div class="oyr">${r5(o.bajo)} a ${r5(o.alto)}</div>`
+        + (o.prob ? `<p>Chance de pasar <b>2,50 m: ${pctOy(o.prob["2.50"])}</b> · <b>2,90 m: ${pctOy(o.prob["2.90"])}</b></p>`
+          : `<p><b>Sin porcentaje:</b> es más alto que casi todo lo que pudimos comparar. En la única crecida así, la cuenta dio hasta 30 cm de más.</p>`)
+        + (med > o.alto ? `<p><b>Ojo: el agua ya pasó esta estimación</b> (${m2(med)}).</p>` : "")
+        + (sube ? `<p><b>A esa hora todavía estaría subiendo</b>: puede llegar más alto después.</p>` : "");
+    }
+    if (pico && tMs(pico.t) > tMs(o.hasta)) c += `<p><b>El pico previsto es más tarde</b> (${diaCorto(pico.t)} h, ${m2(pico.h)}): esto todavía no lo alcanza a ver.</p>`;
+  }
+  return `<section class="card oyar"><h2>Oyarvide avisa antes</h2>
+    <p class="chico mut">Está río afuera: lo que crece ahí llega a San Fernando unas 5 h después, y a Tigre una hora más tarde.</p>${c}
+    <p class="chico mut">Es una estimación nuestra. Manda el pronóstico del SHN.</p>
+    <details class="plegable"><summary>De dónde sale ›</summary>
+      <p class="chico">Miramos cuánto supera el agua a la <b>marea astronómica</b> (la de la Luna y el Sol). Que Oyarvide suba no alcanza: sube dos veces por día.</p>
+      <p class="chico">La cuenta sale de un año entero (2012) de alturas de Oyarvide y Buenos Aires, y la probamos con San Fernando de octubre a diciembre de 2026.
+        El rango se cumplió 8 de cada 10 veces en 2012. Mira solo las 6 h siguientes a la lectura; el cartel de arriba mira el pico entero, por eso los porcentajes pueden no coincidir.</p>
+      <p class="chico"><b>Qué puede fallar:</b> hubo pocas crecidas grandes para comparar; en las de 2026 los porcentajes altos quedaron algo exagerados. Si el viento cambia de golpe, o la crecida se forma más adentro, Oyarvide no lo muestra.</p></details></section>`;
+}
+
 function panorama(P) {
   if (!P) return "";
   const {D, ya, t0, t1, real, mod, hitos} = P;
@@ -1031,6 +1072,7 @@ const conRegla = !!max && (V.nivel !== "normal" || altFx(max) >= V.umbrales.comp
 document.getElementById("app").innerHTML = cabecera("index.html") + avisosArriba() + `
   ${veredictoArriba(true)}
   ${ahoraCaja(P)}
+  ${oyarvideCaja()}
   ${RIB}
   ${EN_ONDA ? panorama(P) : ""}
   ${!max || !diasDxd().length ? "" : `<section class="card dxd"><h2>Día por día</h2>${tiraDias()}</section>`}
