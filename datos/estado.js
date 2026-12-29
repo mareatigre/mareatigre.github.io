@@ -2,7 +2,7 @@
 window.VIGIA = {
  "ejemplo": false,
  "version": 1,
- "actualizado": "2026-12-29T07:00",
+ "actualizado": "2026-12-29T07:35",
  "referencia": "San Fernando",
  "nivel": "posible",
  "ocurriendo": false,
@@ -28,7 +28,7 @@ window.VIGIA = {
   "manual": true
  },
  "pron_memoria": {
-  "leido": "2026-12-28T19:35",
+  "leido": "2026-12-29T07:35",
   "manual": true
  },
  "fuentes": {
@@ -41,13 +41,13 @@ window.VIGIA = {
  "ultima_lectura": {
   "Pronóstico SHN": "2026-12-15T15:00",
   "Avisos SHN": "2026-12-15T15:00",
-  "Alturas SHN": "2026-12-29T07:00",
-  "Modelo SHN": "2026-12-29T07:00",
-  "Ríos INA": "2026-12-29T07:00"
+  "Alturas SHN": "2026-12-29T07:35",
+  "Modelo SHN": "2026-12-29T07:35",
+  "Ríos INA": "2026-12-29T07:35"
  },
  "modelo": {
   "inicializado": "2026-12-28T21:00",
-  "horas": 10.0,
+  "horas": 10.6,
   "usado": true,
   "atrasado": false,
   "vigente": true
@@ -74,17 +74,17 @@ window.VIGIA = {
  "dias": [
   {
    "fecha": "2026-12-29",
-   "hora": "06:00",
-   "pico": 0.58,
-   "eff": 0.58,
+   "hora": "23:00",
+   "pico": 0.57,
+   "eff": 0.57,
    "fuente": "modelo",
-   "plazo_h": 0.0,
-   "margen": 0.22,
+   "plazo_h": 15.4,
+   "margen": 0.35,
    "etiqueta": null,
    "evento": "-",
    "compuesto": false,
    "parcial": false,
-   "cola": true,
+   "cola": false,
    "prob": {
     "3.00": 0,
     "3.40": 0,
@@ -92,13 +92,13 @@ window.VIGIA = {
     "4.20": 0
    },
    "rango": [
-    0.29,
-    0.87
+    0.12,
+    1.02
    ],
    "ina": {
-    "pico": 1.54,
-    "hora": "2026-12-29T01:00",
-    "alto": 1.85,
+    "pico": 1.51,
+    "hora": "2026-12-30T04:00",
+    "alto": 1.82,
     "borde": false
    },
    "fuera_exp": false
@@ -109,7 +109,7 @@ window.VIGIA = {
    "pico": 3.16,
    "eff": 3.16,
    "fuente": "modelo",
-   "plazo_h": 40.0,
+   "plazo_h": 39.4,
    "margen": 0.4,
    "etiqueta": "posible",
    "evento": "posible comp.",
@@ -140,7 +140,7 @@ window.VIGIA = {
    "pico": 3.39,
    "eff": 3.39,
    "fuente": "modelo",
-   "plazo_h": 42.0,
+   "plazo_h": 41.4,
    "margen": 0.4,
    "etiqueta": "posible",
    "evento": "posible comp.",
@@ -171,7 +171,7 @@ window.VIGIA = {
    "pico": 1.7,
    "eff": 1.7,
    "fuente": "modelo",
-   "plazo_h": 68.0,
+   "plazo_h": 67.4,
    "margen": 0.43,
    "etiqueta": null,
    "evento": "-",
