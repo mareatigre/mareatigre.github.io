@@ -2,7 +2,7 @@
 window.VIGIA = {
  "ejemplo": false,
  "version": 1,
- "actualizado": "2026-12-30T06:00",
+ "actualizado": "2026-12-30T07:00",
  "referencia": "San Fernando",
  "nivel": "alerta",
  "ocurriendo": false,
@@ -12,15 +12,15 @@ window.VIGIA = {
   "alerta": 2.9
  },
  "ultima_real": {
-  "hora": "2026-12-30T04:45",
-  "altura": 1.81,
+  "hora": "2026-12-30T06:45",
+  "altura": 1.6,
   "fresco": true,
   "fuente": "INA"
  },
  "medido_hoy": {
   "hora": "2026-12-30T02:45",
   "altura": 2.06,
-  "lecturas": 5
+  "lecturas": 7
  },
  "senal_ina": "fuerte",
  "avisos_memoria": {
@@ -41,13 +41,13 @@ window.VIGIA = {
  "ultima_lectura": {
   "Pronóstico SHN": "2026-12-15T15:00",
   "Avisos SHN": "2026-12-15T15:00",
-  "Alturas SHN": "2026-12-30T06:00",
-  "Modelo SHN": "2026-12-30T06:00",
-  "Ríos INA": "2026-12-30T06:00"
+  "Alturas SHN": "2026-12-30T07:00",
+  "Modelo SHN": "2026-12-30T07:00",
+  "Ríos INA": "2026-12-30T07:00"
  },
  "modelo": {
   "inicializado": "2026-12-29T21:00",
-  "horas": 9.0,
+  "horas": 10.0,
   "usado": true,
   "atrasado": false,
   "vigente": true
@@ -78,7 +78,7 @@ window.VIGIA = {
    "pico": 3.06,
    "eff": 3.06,
    "fuente": "modelo",
-   "plazo_h": 17.0,
+   "plazo_h": 16.0,
    "margen": 0.35,
    "etiqueta": "posible",
    "evento": "posible comp.",
@@ -96,9 +96,9 @@ window.VIGIA = {
     3.51
    ],
    "ina": {
-    "pico": 3.53,
+    "pico": 3.56,
     "hora": "2026-12-31T01:00",
-    "alto": 3.86,
+    "alto": 3.9,
     "borde": false
    },
    "fuera_exp": false
@@ -109,8 +109,8 @@ window.VIGIA = {
    "pico": 3.0,
    "eff": 3.0,
    "fuente": "SHN",
-   "plazo_h": 19.0,
-   "margen": 0.3,
+   "plazo_h": 18.0,
+   "margen": 0.29,
    "etiqueta": "alerta",
    "evento": "ALERTA comp.",
    "compuesto": true,
@@ -119,17 +119,17 @@ window.VIGIA = {
    "prob": {
     "2.75": 80,
     "3.10": 37,
-    "3.45": 7,
+    "3.45": 6,
     "3.80": 0
    },
    "rango": [
-    2.61,
-    3.39
+    2.62,
+    3.38
    ],
    "ina": {
-    "pico": 3.53,
+    "pico": 3.56,
     "hora": "2026-12-31T01:00",
-    "alto": 3.86,
+    "alto": 3.9,
     "borde": false
    },
    "fuera_exp": false
@@ -140,7 +140,7 @@ window.VIGIA = {
    "pico": 1.72,
    "eff": 1.72,
    "fuente": "modelo",
-   "plazo_h": 45.0,
+   "plazo_h": 44.0,
    "margen": 0.4,
    "etiqueta": null,
    "evento": "-",
@@ -158,9 +158,9 @@ window.VIGIA = {
     2.24
    ],
    "ina": {
-    "pico": 2.01,
+    "pico": 2.03,
     "hora": "2027-01-01T03:00",
-    "alto": 2.34,
+    "alto": 2.37,
     "borde": false
    },
    "fuera_exp": false
@@ -171,7 +171,7 @@ window.VIGIA = {
    "pico": 2.16,
    "eff": 2.16,
    "fuente": "modelo",
-   "plazo_h": 70.0,
+   "plazo_h": 69.0,
    "margen": 0.43,
    "etiqueta": null,
    "evento": "-",
@@ -189,9 +189,9 @@ window.VIGIA = {
     2.71
    ],
    "ina": {
-    "pico": 2.53,
+    "pico": 2.55,
     "hora": "2027-01-02T04:00",
-    "alto": 2.86,
+    "alto": 2.89,
     "borde": false
    },
    "fuera_exp": false
@@ -532,9 +532,9 @@ window.VIGIA = {
    {
     "desde": 1.0,
     "hasta": 1.5,
-    "casos": 138,
-    "picos": 63,
-    "sesgo": 0.27,
+    "casos": 141,
+    "picos": 64,
+    "sesgo": 0.28,
     "pocos": false
    },
    {
@@ -562,7 +562,7 @@ window.VIGIA = {
     "pocos": true
    }
   ],
-  "total_picos": 103,
+  "total_picos": 104,
   "pocos_picos": 5,
   "max_previsto": 3.91,
   "max_previsto_pico": "2026-12-03T00:45"
@@ -570,16 +570,16 @@ window.VIGIA = {
  "ina_prono": {
   "emitido": "2026-12-29T15:00",
   "hasta": "2027-01-02T15:00",
-  "pico": 3.53,
+  "pico": 3.56,
   "hora": "2026-12-31T01:00",
-  "alto": 3.86,
+  "alto": 3.9,
   "percentil": 95
  },
  "bajante": {
   "ref": 0.4,
   "ahora": {
-   "hora": "2026-12-30T04:45",
-   "altura": 1.81,
+   "hora": "2026-12-30T06:45",
+   "altura": 1.6,
    "va": "bajando"
   },
   "medidas_hoy": [],
@@ -726,7 +726,7 @@ window.VIGIA = {
    },
    "subida": {
     "mediana": 4.0,
-    "n": 118,
+    "n": 119,
     "aplicada": 4.0
    },
    "medidas": 123,
