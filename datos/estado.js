@@ -2,7 +2,7 @@
 window.VIGIA = {
  "ejemplo": false,
  "version": 1,
- "actualizado": "2026-12-30T13:00",
+ "actualizado": "2026-12-30T14:00",
  "referencia": "San Fernando",
  "nivel": "alerta",
  "ocurriendo": false,
@@ -41,13 +41,13 @@ window.VIGIA = {
  "ultima_lectura": {
   "Pronóstico SHN": "2026-12-15T15:00",
   "Avisos SHN": "2026-12-15T15:00",
-  "Alturas SHN": "2026-12-30T13:00",
-  "Modelo SHN": "2026-12-30T13:00",
-  "Ríos INA": "2026-12-30T13:00"
+  "Alturas SHN": "2026-12-30T14:00",
+  "Modelo SHN": "2026-12-30T14:00",
+  "Ríos INA": "2026-12-30T14:00"
  },
  "modelo": {
   "inicializado": "2026-12-30T03:00",
-  "horas": 10.0,
+  "horas": 11.0,
   "usado": true,
   "atrasado": false,
   "vigente": true
@@ -78,7 +78,7 @@ window.VIGIA = {
    "pico": 2.96,
    "eff": 2.96,
    "fuente": "modelo",
-   "plazo_h": 10.0,
+   "plazo_h": 9.0,
    "margen": 0.32,
    "etiqueta": "posible",
    "evento": "posible comp.",
@@ -109,22 +109,22 @@ window.VIGIA = {
    "pico": 3.0,
    "eff": 3.0,
    "fuente": "SHN",
-   "plazo_h": 12.0,
-   "margen": 0.25,
+   "plazo_h": 11.0,
+   "margen": 0.24,
    "etiqueta": "alerta",
    "evento": "ALERTA comp.",
    "compuesto": true,
    "parcial": false,
    "cola": false,
    "prob": {
-    "2.75": 84,
+    "2.75": 85,
     "3.00": 50,
-    "3.25": 16,
+    "3.25": 15,
     "3.50": 2
    },
    "rango": [
-    2.68,
-    3.32
+    2.69,
+    3.31
    ],
    "ina": {
     "pico": 3.54,
@@ -140,7 +140,7 @@ window.VIGIA = {
    "pico": 1.76,
    "eff": 1.76,
    "fuente": "modelo",
-   "plazo_h": 38.0,
+   "plazo_h": 37.0,
    "margen": 0.41,
    "etiqueta": null,
    "evento": "-",
@@ -171,7 +171,7 @@ window.VIGIA = {
    "pico": 2.17,
    "eff": 2.17,
    "fuente": "modelo",
-   "plazo_h": 63.0,
+   "plazo_h": 62.0,
    "margen": 0.42,
    "etiqueta": null,
    "evento": "-",
@@ -202,7 +202,7 @@ window.VIGIA = {
    "pico": 1.37,
    "eff": 1.37,
    "fuente": "modelo",
-   "plazo_h": 86.0,
+   "plazo_h": 85.0,
    "margen": 0.48,
    "etiqueta": null,
    "evento": "-",
@@ -764,7 +764,7 @@ window.VIGIA = {
    "hora": 3.0,
    "prom_1d": 0.09,
    "peor_1d": -0.21,
-   "n_1d": 87,
+   "n_1d": 88,
    "dias": 7
   },
   "se_movio": [
