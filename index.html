@@ -874,6 +874,9 @@ function ribereMini() {
 const OY_MIN = 0.30, OY_ANTES_H = 24, OY_VIEJO_H = 3;   // 0,30 m: criterio de Enrique (meteorólogo). 24 y 3 h: elección, sin datos.
 const pctOy = p => p < 10 ? "menos de 10 %" : p > 90 ? "más de 90 %" : `${Math.round(p / 10) * 10} %`;   // de a 10: más fino sería mentira
 const r5 = x => m2(Math.round(x * 20) / 20);
+// (v46, 30/12, Fernando) Un número y su error, no dos bordes: "2,95 a 3,45" se leía como si el pronóstico fuera 3,45.
+// El error es el de siempre (rango de 80 %): el lado más grande, en % de la estimación, redondeado para ARRIBA de a 5.
+const errOy = o => Math.ceil(Math.max(o.alto - o.est, o.est - o.bajo) / o.est * 20) * 5;
 function oyarvideCaja() {
   if (EJ) return "";
   const o = window.ONDA && window.ONDA.oyarvide, ya = Date.now();
@@ -890,7 +893,8 @@ function oyarvideCaja() {
     else {
       const med = DX && DX.real && DX.real.puntos ? DX.real.puntos.filter(p => tMs(p[0]) >= tMs(o.t)).reduce((a, p) => Math.max(a, p[1]), -9) : -9;
       c = `<p>Por lo observado río afuera a las ${hhmm(o.t)} h, la creciente viene <b>${cm} cm por encima de la marea astronómica</b>.</p>
-        <p>Hasta las ${hhmm(o.hasta)} h, en San Fernando llegaría a:</p><div class="oyr">${r5(o.bajo).replace(" m", "")} a ${r5(o.alto)}</div>`
+        <p>Hasta las ${hhmm(o.hasta)} h, en San Fernando llegaría a unos:</p><div class="oyr">${r5(o.est)} <small style="font-size:.55em;font-weight:600">± ${errOy(o)} %</small></div>
+        <p class="chico mut">Ese error son unos ${Math.round(o.est * errOy(o) / 5) * 5} cm, para arriba o para abajo.</p>`
         + (o.prob ? `<p>Chance de pasar 2,50 m: <b>${pctOy(o.prob["2.50"])}</b><br>Chance de pasar 2,90 m: <b>${pctOy(o.prob["2.90"])}</b></p>`
           : `<p>Es más alto que casi todo lo que pudimos comparar: tomalo con cuidado.</p>`)
         + (med > o.alto ? `<p><b>Ojo: el agua ya pasó esta estimación</b> (${m2(med)}).</p>` : "")
@@ -898,15 +902,16 @@ function oyarvideCaja() {
     }
     if (tarde) c += `<p><b>El pico previsto es más tarde:</b> ${diaCorto(pico.t)} h, ${m2(pico.h)}.</p>`;
   }
-  return `<section class="card oyar"><h2>Lo que viene de río afuera</h2>${c}
+  // (v46b, 30/12, Fernando) Plegada y sin número a la vista: arriba manda el pronóstico de Hidrografía. Preparar, no alarmar.
+  return `<section class="card oyar"><details class="plegable" id="rioafuera" style="margin:0"><summary>Lo que viene de río afuera (nuestra estimación, en prueba) ›</summary>${c}
     <p class="chico mut">Llega a San Fernando unas 5 h después, y a Tigre una hora más tarde. Es una estimación nuestra: manda el pronóstico del SHN.</p>
     <details class="plegable"><summary>De dónde sale ›</summary>
       <p class="chico">“Río afuera” es la torre Oyarvide, donde mide Hidrografía en medio del Río de la Plata. No es la isla Oyarvide, la del Delta.</p>
       <p class="chico">La <b>marea astronómica</b> es la que producen solo la Luna y el Sol. Lo que el agua la supera es la creciente. Empezamos a contarla desde los 30 cm.</p>
-      <p class="chico">La cuenta sale de un año entero de alturas (2012), y la probamos con San Fernando de octubre a diciembre de 2026. En 2012 el rango se cumplió 8 de cada 10 veces.
+      <p class="chico">La cuenta sale de un año entero de alturas (2012), y la probamos con San Fernando de octubre a diciembre de 2026. En 2012 el agua quedó dentro del error 8 de cada 10 veces.
         Mira solo las 6 h siguientes a la medición; el cartel de arriba mira el pico entero, por eso los porcentajes pueden no coincidir.</p>
       <p class="chico"><b>Qué puede fallar:</b> hubo pocas crecidas grandes para comparar. En las de 2026 los porcentajes altos quedaron algo exagerados, y en la única de más de 3 m (2012) la cuenta dio
-        hasta 30 cm de más. Si el viento cambia de golpe, o la creciente se forma más adentro, río afuera no se ve.</p></details></section>`;
+        hasta 30 cm de más. Si el viento cambia de golpe, o la creciente se forma más adentro, río afuera no se ve.</p></details></details></section>`;
 }
 
 function panorama(P) {
