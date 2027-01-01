@@ -2,7 +2,7 @@
 window.VIGIA = {
  "ejemplo": false,
  "version": 1,
- "actualizado": "2026-12-31T23:00",
+ "actualizado": "2027-01-01T00:00",
  "referencia": "San Fernando",
  "nivel": "normal",
  "ocurriendo": false,
@@ -12,16 +12,12 @@ window.VIGIA = {
   "alerta": 2.9
  },
  "ultima_real": {
-  "hora": "2026-12-31T21:45",
-  "altura": 0.95,
+  "hora": "2026-12-31T22:45",
+  "altura": 0.93,
   "fresco": true,
   "fuente": "INA"
  },
- "medido_hoy": {
-  "hora": "2026-12-31T00:45",
-  "altura": 3.29,
-  "lecturas": 22
- },
+ "medido_hoy": null,
  "senal_ina": "fuerte",
  "avisos_memoria": {
   "leido": "2026-12-30T19:35",
@@ -41,13 +37,13 @@ window.VIGIA = {
  "ultima_lectura": {
   "Pronóstico SHN": "2026-12-15T15:00",
   "Avisos SHN": "2026-12-15T15:00",
-  "Alturas SHN": "2026-12-31T23:00",
-  "Modelo SHN": "2026-12-31T23:00",
-  "Ríos INA": "2026-12-31T23:00"
+  "Alturas SHN": "2027-01-01T00:00",
+  "Modelo SHN": "2027-01-01T00:00",
+  "Ríos INA": "2027-01-01T00:00"
  },
  "modelo": {
   "inicializado": "2026-12-31T15:00",
-  "horas": 8.0,
+  "horas": 9.0,
   "usado": true,
   "atrasado": false,
   "vigente": true
@@ -75,7 +71,7 @@ window.VIGIA = {
    "evento": "-",
    "compuesto": false,
    "parcial": false,
-   "cola": false,
+   "cola": true,
    "prob": {
     "2.40": 0,
     "2.50": 0,
@@ -99,7 +95,7 @@ window.VIGIA = {
    "pico": 1.71,
    "eff": 1.71,
    "fuente": "modelo",
-   "plazo_h": 24.0,
+   "plazo_h": 23.0,
    "margen": 0.37,
    "etiqueta": null,
    "evento": "-",
@@ -129,7 +125,7 @@ window.VIGIA = {
    "pico": 2.31,
    "eff": 2.31,
    "fuente": "modelo",
-   "plazo_h": 28.0,
+   "plazo_h": 27.0,
    "margen": 0.38,
    "etiqueta": null,
    "evento": "-",
@@ -159,7 +155,7 @@ window.VIGIA = {
    "pico": 1.49,
    "eff": 1.49,
    "fuente": "modelo",
-   "plazo_h": 53.0,
+   "plazo_h": 52.0,
    "margen": 0.41,
    "etiqueta": null,
    "evento": "-",
@@ -189,7 +185,7 @@ window.VIGIA = {
    "pico": 1.27,
    "eff": 1.27,
    "fuente": "modelo",
-   "plazo_h": 78.0,
+   "plazo_h": 77.0,
    "margen": 0.45,
    "etiqueta": null,
    "evento": "-",
@@ -215,11 +211,6 @@ window.VIGIA = {
   }
  ],
  "resultados": [
-  {
-   "fecha": "2026-12-17",
-   "previsto": 1.34,
-   "real": 1.51
-  },
   {
    "fecha": "2026-12-18",
    "previsto": 1.54,
@@ -284,15 +275,15 @@ window.VIGIA = {
    "fecha": "2026-12-30",
    "previsto": 3.05,
    "real": 3.11
+  },
+  {
+   "fecha": "2026-12-31",
+   "previsto": 3.0,
+   "real": 3.29
   }
  ],
  "resultados_plazo": {
   "1": [
-   {
-    "fecha": "2026-12-17",
-    "previsto": 1.34,
-    "real": 1.51
-   },
    {
     "fecha": "2026-12-18",
     "previsto": 1.54,
@@ -357,14 +348,14 @@ window.VIGIA = {
     "fecha": "2026-12-30",
     "previsto": 3.05,
     "real": 3.11
+   },
+   {
+    "fecha": "2026-12-31",
+    "previsto": 3.0,
+    "real": 3.29
    }
   ],
   "2": [
-   {
-    "fecha": "2026-12-17",
-    "previsto": 1.3,
-    "real": 1.51
-   },
    {
     "fecha": "2026-12-18",
     "previsto": 1.73,
@@ -429,14 +420,14 @@ window.VIGIA = {
     "fecha": "2026-12-30",
     "previsto": 3.06,
     "real": 3.11
+   },
+   {
+    "fecha": "2026-12-31",
+    "previsto": 3.33,
+    "real": 3.29
    }
   ],
   "3": [
-   {
-    "fecha": "2026-12-17",
-    "previsto": 1.38,
-    "real": 1.51
-   },
    {
     "fecha": "2026-12-18",
     "previsto": 1.31,
@@ -501,6 +492,11 @@ window.VIGIA = {
     "fecha": "2026-12-30",
     "previsto": 3.03,
     "real": 3.11
+   },
+   {
+    "fecha": "2026-12-31",
+    "previsto": 3.33,
+    "real": 3.29
    }
   ],
   "4": [
@@ -600,9 +596,9 @@ window.VIGIA = {
  "bajante": {
   "ref": 0.4,
   "ahora": {
-   "hora": "2026-12-31T21:45",
-   "altura": 0.95,
-   "va": "bajando"
+   "hora": "2026-12-31T22:45",
+   "altura": 0.93,
+   "va": "quieta"
   },
   "medidas_hoy": [],
   "proximas": [
@@ -698,6 +694,25 @@ window.VIGIA = {
      0.8
     ],
     "mas_bajo": 0.18,
+    "en_curso": false,
+    "bajo_ref": true
+   },
+   {
+    "t": "2027-01-04T01:00",
+    "t_mod": "2027-01-03T23:00",
+    "altura": 0.5,
+    "fuente": "modelo",
+    "corr_h": 2.0,
+    "plazo": 3,
+    "sin_corr": false,
+    "ancla": null,
+    "chance": 8,
+    "n": 64,
+    "rango": [
+     0.41,
+     0.83
+    ],
+    "mas_bajo": 0.21,
     "en_curso": false,
     "bajo_ref": true
    }
